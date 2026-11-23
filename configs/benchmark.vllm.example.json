@@ -1,0 +1,54 @@
+{
+  "schema_version": "1",
+  "name": "vllm-latency-smoke",
+  "dataset": {
+    "name": "medmemory-examples",
+    "version": "1",
+    "cases": [
+      {
+        "id": "aspirin-correction",
+        "transcript": "../examples/sample_transcript.json"
+      }
+    ]
+  },
+  "strategies": [
+    "full_transcript",
+    "correction_aware_structured",
+    "stable_prefix_ledger"
+  ],
+  "inference": {
+    "note_provider": "vllm",
+    "note_model": "your-served-model-name",
+    "vllm_base_url": "http://127.0.0.1:8001/v1",
+    "vllm_api_key": "EMPTY",
+    "vllm_metrics_url": "http://127.0.0.1:8001/metrics",
+    "vllm_timeout_seconds": 120,
+    "vllm_enable_gpu_sampling": false,
+    "vllm_gpu_device_index": 0,
+    "vllm_gpu_telemetry_url": null,
+    "vllm_gpu_telemetry_interval_seconds": 0.1
+  },
+  "replay": {
+    "mode": "segment_batches",
+    "batch_size": 1
+  },
+  "tokenizer": {
+    "kind": "huggingface",
+    "model": "your-served-model-name"
+  },
+  "context_budget": {
+    "max_input_tokens": 4096,
+    "max_output_tokens": 768,
+    "reserved_instruction_tokens": 512,
+    "overflow_policy": "error"
+  },
+  "quality_guardrails": {
+    "enabled": true,
+    "fail_on_error": true,
+    "min_evidence_precision": 1.0,
+    "min_claim_coverage": 1.0
+  },
+  "task": "generate_soap_note",
+  "repetitions": 3,
+  "output_dir": "../results"
+}

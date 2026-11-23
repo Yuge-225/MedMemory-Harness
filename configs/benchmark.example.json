@@ -1,0 +1,48 @@
+{
+  "schema_version": "1",
+  "name": "baseline-smoke",
+  "dataset": {
+    "name": "medmemory-examples",
+    "version": "1",
+    "cases": [
+      {
+        "id": "aspirin-correction",
+        "transcript": "../examples/sample_transcript.json"
+      }
+    ]
+  },
+  "strategies": [
+    "full_transcript",
+    "token_sliding_window",
+    "rolling_summary",
+    "correction_aware_structured",
+    "stable_prefix_ledger"
+  ],
+  "inference": {
+    "note_provider": "deterministic"
+  },
+  "replay": {
+    "mode": "segment_batches",
+    "batch_size": 1
+  },
+  "tokenizer": {
+    "kind": "regex"
+  },
+  "context_budget": {
+    "max_input_tokens": 512,
+    "max_output_tokens": 256,
+    "reserved_instruction_tokens": 128,
+    "overflow_policy": "drop_oldest"
+  },
+  "quality_guardrails": {
+    "enabled": true,
+    "fail_on_error": false,
+    "min_evidence_precision": 1.0,
+    "min_claim_coverage": 1.0,
+    "check_superseded_values": true,
+    "check_negation_preservation": true
+  },
+  "task": "generate_soap_note",
+  "repetitions": 1,
+  "output_dir": "../results"
+}

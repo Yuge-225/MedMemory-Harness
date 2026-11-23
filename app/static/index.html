@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedMemory Pipeline</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">ECE 6950 · CLINICAL AI PIPELINE</p>
+          <h1>MedMemory</h1>
+          <p class="lede">Turn a clinical conversation into an evidence-linked note through a visible, modular pipeline.</p>
+        </div>
+        <button id="create-session" class="secondary">Start new session</button>
+      </header>
+
+      <section class="system-strip" aria-label="System status">
+        <div class="live-dot" aria-hidden="true"></div>
+        <span id="system-status">Checking system...</span>
+        <span id="session-status">Session will be created automatically</span>
+      </section>
+
+      <section class="pipeline-shell" aria-labelledby="pipeline-title">
+        <div class="pipeline-heading">
+          <div><p class="eyebrow">LIVE WORKFLOW</p><h2 id="pipeline-title">Pipeline progress</h2></div>
+          <strong id="progress-value">0%</strong>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-label="Pipeline progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="pipeline-steps" aria-label="Pipeline stages" role="tablist">
+          <button type="button" class="pipeline-step active selected" data-stage="input" role="tab" aria-controls="panel-input" aria-selected="true">
+            <span class="step-node"><span class="step-number">01</span><span class="step-check">✓</span></span>
+            <span class="step-copy"><strong>Input</strong><span data-stage-detail>Select audio, record, or paste text</span></span>
+            <span class="step-state">Ready</span>
+          </button>
+          <button type="button" class="pipeline-step locked" data-stage="transcription" role="tab" aria-controls="panel-transcription" aria-selected="false" aria-disabled="true">
+            <span class="step-node"><span class="step-number">02</span><span class="step-check">✓</span></span>
+            <span class="step-copy"><strong>Transcribe</strong><span data-stage-detail>Waiting for input</span></span>
+            <span class="step-state">Waiting</span>
+          </button>
+          <button type="button" class="pipeline-step locked" data-stage="memory" role="tab" aria-controls="panel-memory" aria-selected="false" aria-disabled="true">
+            <span class="step-node"><span class="step-number">03</span><span class="step-check">✓</span></span>
+            <span class="step-copy"><strong>Memory</strong><span data-stage-detail>Strategy not started</span></span>
+            <span class="step-state">Waiting</span>
+          </button>
+          <button type="button" class="pipeline-step locked" data-stage="note" role="tab" aria-controls="panel-note" aria-selected="false" aria-disabled="true">
+            <span class="step-node"><span class="step-number">04</span><span class="step-check">✓</span></span>
+            <span class="step-copy"><strong>Generate note</strong><span data-stage-detail>LLM is idle</span></span>
+            <span class="step-state">Waiting</span>
+          </button>
+          <button type="button" class="pipeline-step locked" data-stage="output" role="tab" aria-controls="panel-output" aria-selected="false" aria-disabled="true">
+            <span class="step-node"><span class="step-number">05</span><span class="step-check">✓</span></span>
+            <span class="step-copy"><strong>Review</strong><span data-stage-detail>No output yet</span></span>
+            <span class="step-state">Waiting</span>
+          </button>
+        </div>
+
+        <div id="operation-status" class="operation-status" aria-live="polite">
+          <span class="activity-indicator" aria-hidden="true"></span>
+          <div><strong id="operation-title">Ready for input</strong><p id="operation-detail">Choose one input method below to begin.</p></div>
+        </div>
+      </section>
+
+      <section id="panel-input" class="workspace-section stage-panel" data-panel="input" role="tabpanel" aria-labelledby="input-heading">
+        <div class="section-heading">
+          <span>01</span>
+          <div><h2 id="input-heading">Choose an input</h2><p>All three methods produce the same canonical transcript schema.</p></div>
+        </div>
+        <div class="input-grid">
+          <article class="input-card featured">
+            <div class="card-icon">↑</div>
+            <div class="card-copy"><h3>Upload audio</h3><p>WAV, MP3, M4A, or WebM</p></div>
+            <label class="file-picker" for="audio-file"><span id="file-label">Choose audio file</span><input id="audio-file" type="file" accept="audio/*,video/webm" /></label>
+            <button id="upload-audio" class="primary full-width">Upload and transcribe</button>
+          </article>
+          <article class="input-card">
+            <div class="card-icon record-icon">●</div>
+            <div class="card-copy"><h3>Record from microphone</h3><p id="recording-status">Recorder idle</p></div>
+            <div class="button-row">
+              <button id="start-recording" class="primary">Start recording</button>
+              <button id="stop-recording" disabled>Stop and finalize</button>
+            </div>
+          </article>
+          <article class="input-card transcript-card">
+            <div class="card-copy"><h3>Paste a transcript</h3><p>One utterance per line. Optional format: <code>doctor: text</code>.</p></div>
+            <textarea id="transcript-input" rows="6" placeholder="doctor: What medications are you taking?&#10;patient: I take aspirin daily."></textarea>
+            <button id="ingest-transcript">Create canonical transcript</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-transcription" class="workspace-section stage-panel" data-panel="transcription" role="tabpanel" aria-labelledby="transcript-heading" hidden>
+        <div class="section-heading">
+          <span>02</span>
+          <div><h2 id="transcript-heading">Canonical transcript</h2><p>A frozen representation reused across memory experiments.</p></div>
+        </div>
+        <div class="console-card"><div class="console-toolbar"><span>TRANSCRIPT.JSON</span><span id="transcript-badge" class="badge">EMPTY</span></div><pre id="transcript-output">No transcript available.</pre></div>
+      </section>
+
+      <section id="panel-memory" class="workspace-section stage-panel run-section" data-panel="memory" role="tabpanel" aria-labelledby="memory-heading" hidden>
+        <div class="section-heading">
+          <span>03</span>
+          <div><h2 id="memory-heading">Configure memory</h2><p>Choose a memory strategy, then compile context for note generation.</p></div>
+        </div>
+        <div class="run-panel">
+          <label for="strategy-select"><span>Memory strategy</span><select id="strategy-select"></select></label>
+          <button id="run-pipeline" class="primary run-button" disabled><span>Build context and continue</span><span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section id="panel-note" class="workspace-section stage-panel" data-panel="note" role="tabpanel" aria-labelledby="note-heading" hidden>
+        <div class="section-heading">
+          <span>04</span>
+          <div><h2 id="note-heading">Generate clinical note</h2><p>The LLM converts the compiled context into structured, evidence-linked SOAP fields.</p></div>
+        </div>
+        <div class="generation-panel idle">
+          <span class="generation-spinner" aria-hidden="true"></span>
+          <div><strong id="generation-title">Waiting for memory context</strong><p id="generation-detail">This stage starts automatically after memory compilation.</p></div>
+        </div>
+      </section>
+
+      <section id="panel-output" class="workspace-section stage-panel" data-panel="output" role="tabpanel" aria-labelledby="output-heading" hidden>
+        <div class="section-heading">
+          <span>05</span>
+          <div><h2 id="output-heading">Review output</h2><p>Inspect the generated note, evidence, and execution metrics.</p></div>
+        </div>
+        <div class="output-grid">
+          <div class="console-card"><div class="console-toolbar"><span>CLINICAL NOTE</span><span id="note-badge" class="badge">EMPTY</span></div><pre id="note-output">No run available.</pre></div>
+          <div class="console-card"><div class="console-toolbar"><span>RUN METRICS</span><span id="metrics-badge" class="badge">EMPTY</span></div><pre id="metrics-output">No metrics available.</pre></div>
+        </div>
+      </section>
+    </main>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "source": "example",
+  "language": "en",
+  "duration_seconds": 28,
+  "segments": [
+    {
+      "segment_id": "seg_0000",
+      "start": 0,
+      "end": 5,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "I think I take aspirin 325 milligrams.",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0001",
+      "start": 12,
+      "end": 17,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, it is the 81 milligram tablet.",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0002",
+      "start": 23,
+      "end": 28,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Aspirin 81 milligrams daily is confirmed.",
+      "asr_confidence": null
+    }
+  ],
+  "metadata": {
+    "purpose": "pipeline smoke test"
+  }
+}

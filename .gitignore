@@ -1,0 +1,11 @@
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/sessions/
+data/live/
+models/
+results/
+test_data/*.wav
