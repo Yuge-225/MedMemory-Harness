@@ -1,6 +1,6 @@
 # Status, Tests, and Acceptance Criteria
 
-Status date: 2026-11-23.
+Status date: 2026-11-27.
 
 ## Completed implementation
 
@@ -13,6 +13,8 @@ Status date: 2026-11-23.
 - OpenAI and streaming vLLM generation backends
 - Client TTFT/E2E measurement and vLLM Prometheus deltas
 - Remote request-aligned GPU telemetry sampler and `nvidia-smi` sidecar
+- Seeded warm-up/measured systems experiment suites with condition overrides
+- Recursive result aggregation with CSV/JSON/Markdown output and SVG figures
 - Reproducible manifests, hashes, environment snapshots, run records, and traces
 
 ## Verification performed
@@ -20,7 +22,15 @@ Status date: 2026-11-23.
 ### Local verification
 
 - `python3 -m unittest discover -s tests -v`
-- Result: 34/34 tests passed after phase 6B implementation
+- Result: 40/40 tests passed after phase 6C/6D framework implementation
+
+Phase 6C/6D offline validation:
+
+- The suite runner completed warm-up and measured phases for two deterministic conditions.
+- The analyzer discovered 20 measured rows across 10 condition/strategy groups.
+- Warm-up rows were excluded by default.
+- CSV, JSON, Markdown, and three SVG outputs were generated.
+- This validates orchestration and artifact generation only; it is not GPU performance evidence.
 
 ### Real vLLM verification
 
@@ -84,6 +94,18 @@ Phase 6B request-aligned GPU check:
 
 Phase 6B meets these criteria in code and in a real RTX 4090 validation. The SSH-tunnel path is documented; the current automation environment prevented a direct non-HTTP tunnel, so the real-host validation used the RunPod web terminal while the client protocol was covered by tests.
 
+### Phases 6C and 6D
+
+- Warm-up and measured runs are stored separately.
+- Condition order is reproducibly randomized and the seed is recorded.
+- Every condition records materialized configuration and deployment declarations.
+- Cache-disabled measurements require a separately restarted and verified vLLM server.
+- Default analysis excludes warm-ups and reports run count, execution success, and quality pass rate.
+- Latency and resource summaries include P50/P95/P99; median TTFT/E2E include bootstrap intervals.
+- Missing metrics remain missing rather than being imputed as zero.
+
+The framework meets these criteria in unit and offline end-to-end tests. Formal 6C/6D completion requires cache-enabled and cache-disabled runs on a verified GPU deployment followed by analysis of those real measurements.
+
 ## Remaining risks
 
 - Current dataset coverage is insufficient for statistical claims.
@@ -93,3 +115,4 @@ Phase 6B meets these criteria in code and in a real RTX 4090 validation. The SSH
 - The current heuristic fact extractor is not a general clinical information-extraction system.
 - No semantic entailment evaluator or automatic repair loop exists yet.
 - No concurrency, OOM-boundary, or cache-eviction experiment has been completed.
+- No formal 6C cache-on/cache-off GPU dataset has been collected yet.

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1",
+  "name": "qwen7b-context-stress",
+  "dataset": {
+    "name": "synthetic-context-stress",
+    "version": "1",
+    "cases": [
+      {
+        "id": "long-corrected-conversation",
+        "transcript": "../examples/synthetic_stress_transcript.json"
+      }
+    ]
+  },
+  "strategies": [
+    "full_transcript",
+    "correction_aware_structured",
+    "stable_prefix_ledger"
+  ],
+  "inference": {
+    "note_provider": "vllm",
+    "note_model": "medmemory-qwen-7b",
+    "vllm_base_url": "http://127.0.0.1:8001/v1",
+    "vllm_api_key": "EMPTY",
+    "vllm_metrics_url": "http://127.0.0.1:8001/metrics",
+    "vllm_timeout_seconds": 180,
+    "vllm_enable_gpu_sampling": true,
+    "vllm_gpu_device_index": 0,
+    "vllm_gpu_telemetry_url": "http://127.0.0.1:8010/gpu",
+    "vllm_gpu_telemetry_interval_seconds": 0.1
+  },
+  "replay": {
+    "mode": "segment_batches",
+    "batch_size": 8
+  },
+  "tokenizer": {
+    "kind": "huggingface",
+    "model": "Qwen/Qwen2.5-7B-Instruct"
+  },
+  "context_budget": {
+    "max_input_tokens": 7168,
+    "max_output_tokens": 384,
+    "reserved_instruction_tokens": 256,
+    "overflow_policy": "drop_oldest"
+  },
+  "quality_guardrails": {
+    "enabled": true,
+    "fail_on_error": false,
+    "min_evidence_precision": 1.0,
+    "min_claim_coverage": 1.0
+  },
+  "task": "generate_soap_note",
+  "repetitions": 5,
+  "output_dir": "../results"
+}

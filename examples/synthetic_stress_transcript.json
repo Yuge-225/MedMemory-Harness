@@ -1,0 +1,1094 @@
+{
+  "source": "synthetic_stress_generator",
+  "language": "en",
+  "duration_seconds": 479.0,
+  "segments": [
+    {
+      "segment_id": "seg_0000",
+      "start": 0.0,
+      "end": 3.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 0: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0001",
+      "start": 4.0,
+      "end": 7.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 2 days is confirmed. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0002",
+      "start": 8.0,
+      "end": 11.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 2: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0003",
+      "start": 12.0,
+      "end": 15.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 3: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0004",
+      "start": 16.0,
+      "end": 19.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 4: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0005",
+      "start": 20.0,
+      "end": 23.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 5: severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0006",
+      "start": 24.0,
+      "end": 27.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 6: uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0007",
+      "start": 28.0,
+      "end": 31.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 7: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0008",
+      "start": 32.0,
+      "end": 35.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 8: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0009",
+      "start": 36.0,
+      "end": 39.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 9: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0010",
+      "start": 40.0,
+      "end": 43.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 10: the synthetic duration is 12 days. context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0011",
+      "start": 44.0,
+      "end": 47.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 12 days is confirmed. evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0012",
+      "start": 48.0,
+      "end": 51.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 12: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0013",
+      "start": 52.0,
+      "end": 55.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 13: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0014",
+      "start": 56.0,
+      "end": 59.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 14: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0015",
+      "start": 60.0,
+      "end": 63.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 15: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0016",
+      "start": 64.0,
+      "end": 67.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 16: observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0017",
+      "start": 68.0,
+      "end": 71.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 17: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0018",
+      "start": 72.0,
+      "end": 75.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 18: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0019",
+      "start": 76.0,
+      "end": 79.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 19: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0020",
+      "start": 80.0,
+      "end": 83.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 20: the synthetic duration is 22 days. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0021",
+      "start": 84.0,
+      "end": 87.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 22 days is confirmed. uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0022",
+      "start": 88.0,
+      "end": 91.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 22: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0023",
+      "start": 92.0,
+      "end": 95.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 23: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0024",
+      "start": 96.0,
+      "end": 99.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 24: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0025",
+      "start": 100.0,
+      "end": 103.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 25: context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0026",
+      "start": 104.0,
+      "end": 107.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 26: evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0027",
+      "start": 108.0,
+      "end": 111.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 27: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0028",
+      "start": 112.0,
+      "end": 115.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 28: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0029",
+      "start": 116.0,
+      "end": 119.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 29: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0030",
+      "start": 120.0,
+      "end": 123.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 30: the synthetic duration is 32 days. synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0031",
+      "start": 124.0,
+      "end": 127.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 32 days is confirmed. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0032",
+      "start": 128.0,
+      "end": 131.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 32: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0033",
+      "start": 132.0,
+      "end": 135.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 33: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0034",
+      "start": 136.0,
+      "end": 139.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 34: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0035",
+      "start": 140.0,
+      "end": 143.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 35: severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0036",
+      "start": 144.0,
+      "end": 147.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 36: uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0037",
+      "start": 148.0,
+      "end": 151.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 37: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0038",
+      "start": 152.0,
+      "end": 155.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 38: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0039",
+      "start": 156.0,
+      "end": 159.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 39: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0040",
+      "start": 160.0,
+      "end": 163.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 40: the synthetic duration is 42 days. context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0041",
+      "start": 164.0,
+      "end": 167.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 42 days is confirmed. evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0042",
+      "start": 168.0,
+      "end": 171.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 42: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0043",
+      "start": 172.0,
+      "end": 175.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 43: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0044",
+      "start": 176.0,
+      "end": 179.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 44: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0045",
+      "start": 180.0,
+      "end": 183.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 45: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0046",
+      "start": 184.0,
+      "end": 187.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 46: observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0047",
+      "start": 188.0,
+      "end": 191.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 47: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0048",
+      "start": 192.0,
+      "end": 195.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 48: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0049",
+      "start": 196.0,
+      "end": 199.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 49: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0050",
+      "start": 200.0,
+      "end": 203.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 50: the synthetic duration is 52 days. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0051",
+      "start": 204.0,
+      "end": 207.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 52 days is confirmed. uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0052",
+      "start": 208.0,
+      "end": 211.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 52: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0053",
+      "start": 212.0,
+      "end": 215.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 53: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0054",
+      "start": 216.0,
+      "end": 219.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 54: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0055",
+      "start": 220.0,
+      "end": 223.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 55: context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0056",
+      "start": 224.0,
+      "end": 227.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 56: evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0057",
+      "start": 228.0,
+      "end": 231.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 57: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0058",
+      "start": 232.0,
+      "end": 235.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 58: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0059",
+      "start": 236.0,
+      "end": 239.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 59: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0060",
+      "start": 240.0,
+      "end": 243.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 60: the synthetic duration is 62 days. synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0061",
+      "start": 244.0,
+      "end": 247.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 62 days is confirmed. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0062",
+      "start": 248.0,
+      "end": 251.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 62: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0063",
+      "start": 252.0,
+      "end": 255.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 63: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0064",
+      "start": 256.0,
+      "end": 259.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 64: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0065",
+      "start": 260.0,
+      "end": 263.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 65: severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0066",
+      "start": 264.0,
+      "end": 267.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 66: uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0067",
+      "start": 268.0,
+      "end": 271.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 67: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0068",
+      "start": 272.0,
+      "end": 275.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 68: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0069",
+      "start": 276.0,
+      "end": 279.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 69: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0070",
+      "start": 280.0,
+      "end": 283.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 70: the synthetic duration is 72 days. context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0071",
+      "start": 284.0,
+      "end": 287.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 72 days is confirmed. evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0072",
+      "start": 288.0,
+      "end": 291.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 72: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0073",
+      "start": 292.0,
+      "end": 295.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 73: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0074",
+      "start": 296.0,
+      "end": 299.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 74: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0075",
+      "start": 300.0,
+      "end": 303.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 75: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0076",
+      "start": 304.0,
+      "end": 307.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 76: observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0077",
+      "start": 308.0,
+      "end": 311.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 77: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0078",
+      "start": 312.0,
+      "end": 315.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 78: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0079",
+      "start": 316.0,
+      "end": 319.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 79: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0080",
+      "start": 320.0,
+      "end": 323.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 80: the synthetic duration is 82 days. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0081",
+      "start": 324.0,
+      "end": 327.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 82 days is confirmed. uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0082",
+      "start": 328.0,
+      "end": 331.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 82: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0083",
+      "start": 332.0,
+      "end": 335.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 83: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0084",
+      "start": 336.0,
+      "end": 339.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 84: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0085",
+      "start": 340.0,
+      "end": 343.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 85: context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0086",
+      "start": 344.0,
+      "end": 347.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 86: evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0087",
+      "start": 348.0,
+      "end": 351.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 87: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0088",
+      "start": 352.0,
+      "end": 355.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 88: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0089",
+      "start": 356.0,
+      "end": 359.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 89: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0090",
+      "start": 360.0,
+      "end": 363.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 90: the synthetic duration is 92 days. synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0091",
+      "start": 364.0,
+      "end": 367.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 92 days is confirmed. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0092",
+      "start": 368.0,
+      "end": 371.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 92: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0093",
+      "start": 372.0,
+      "end": 375.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 93: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0094",
+      "start": 376.0,
+      "end": 379.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 94: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0095",
+      "start": 380.0,
+      "end": 383.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 95: severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0096",
+      "start": 384.0,
+      "end": 387.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 96: uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0097",
+      "start": 388.0,
+      "end": 391.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 97: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0098",
+      "start": 392.0,
+      "end": 395.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 98: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0099",
+      "start": 396.0,
+      "end": 399.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 99: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0100",
+      "start": 400.0,
+      "end": 403.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 100: the synthetic duration is 102 days. context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0101",
+      "start": 404.0,
+      "end": 407.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 102 days is confirmed. evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0102",
+      "start": 408.0,
+      "end": 411.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 102: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0103",
+      "start": 412.0,
+      "end": 415.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 103: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0104",
+      "start": 416.0,
+      "end": 419.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 104: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0105",
+      "start": 420.0,
+      "end": 423.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 105: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0106",
+      "start": 424.0,
+      "end": 427.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 106: observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0107",
+      "start": 428.0,
+      "end": 431.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 107: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0108",
+      "start": 432.0,
+      "end": 435.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 108: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0109",
+      "start": 436.0,
+      "end": 439.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 109: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0110",
+      "start": 440.0,
+      "end": 443.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 110: the synthetic duration is 112 days. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0111",
+      "start": 444.0,
+      "end": 447.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 112 days is confirmed. uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0112",
+      "start": 448.0,
+      "end": 451.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 112: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0113",
+      "start": 452.0,
+      "end": 455.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 113: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0114",
+      "start": 456.0,
+      "end": 459.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 114: response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0115",
+      "start": 460.0,
+      "end": 463.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 115: context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0116",
+      "start": 464.0,
+      "end": 467.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 116: evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0117",
+      "start": 468.0,
+      "end": 471.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 117: discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0118",
+      "start": 472.0,
+      "end": 475.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 118: monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0119",
+      "start": 476.0,
+      "end": 479.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 119: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    }
+  ],
+  "metadata": {
+    "synthetic": true,
+    "segments": 120,
+    "words_per_segment": 35,
+    "correction_interval": 10,
+    "purpose": "controlled context-length and prefix-stability stress test"
+  }
+}

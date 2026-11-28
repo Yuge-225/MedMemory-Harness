@@ -23,9 +23,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> int:
-    args = parse_args()
-    config = BenchmarkConfig.from_file(args.config)
+def build_runner(config: BenchmarkConfig) -> BenchmarkRunner:
     settings = load_settings()
     inference = config.inference
     if inference:
@@ -64,11 +62,20 @@ def main() -> int:
                 )
             ),
         )
-    runner = BenchmarkRunner(
+    return BenchmarkRunner(
         SessionStore(settings.data_dir),
         build_note_generator(settings),
     )
-    manifest = runner.run(config)
+
+
+def run_config(config: BenchmarkConfig) -> dict:
+    return build_runner(config).run(config)
+
+
+def main() -> int:
+    args = parse_args()
+    config = BenchmarkConfig.from_file(args.config)
+    manifest = run_config(config)
     print(json.dumps(manifest, indent=2, ensure_ascii=False))
     return 0 if manifest["failed_runs"] == 0 else 1
 

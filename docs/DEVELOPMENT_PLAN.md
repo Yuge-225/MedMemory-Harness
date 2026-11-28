@@ -11,8 +11,8 @@
 | 5 | Evidence and quality guardrails | Complete, automatic repair pending |
 | 6A | Real vLLM connection and streaming latency | Complete |
 | 6B | Request-aligned GPU/KV telemetry | Complete |
-| 6C | Controlled cache and memory experiments | Next |
-| 6D | Automated analysis and visualization | Pending |
+| 6C | Controlled cache and memory experiments | Framework complete; formal GPU runs pending |
+| 6D | Automated analysis and visualization | Framework complete; formal GPU analysis pending |
 | 7 | Concurrency deployment experiments | Pending |
 | 8 | Latency-aware adaptive context policy | Pending |
 
@@ -29,6 +29,8 @@ Vary one factor at a time while holding model and decoding fixed:
 
 Required output: reproducible configurations, raw traces, repeated measurements, failure classification, and a clear distinction between measured and inferred quantities.
 
+Implemented: deterministic stress-case generation, warm-up/measured separation, seeded condition randomization, deep configuration overrides, suite manifests, and deployment metadata. The remaining task is to execute the protocol on the real deployment, including a separate server restart for the cache-disabled control.
+
 ## Phase 6D: analysis and visualization
 
 Add a result aggregator that emits JSON/CSV summaries and figures for:
@@ -38,6 +40,8 @@ Add a result aggregator that emits JSON/CSV summaries and figures for:
 - KV utilization and prefix-cache hit rate
 - Quality-latency and quality-cost Pareto comparisons
 - Cold/warm separation and confidence intervals
+
+Implemented: recursive result discovery, warm-up exclusion, CSV/JSON/Markdown output, P50/P95/P99 aggregation, bootstrap intervals for median TTFT/E2E, and SVG latency/GPU/quality-latency figures. Statistical interpretation remains blocked on the formal GPU dataset.
 
 ## Phase 7: concurrency
 
@@ -49,10 +53,9 @@ Create a transparent first policy using token budget, correction history, prefix
 
 ## Immediate backlog
 
-1. Replace regex token counting in GPU experiments with the native Qwen tokenizer.
-2. Add multiple synthetic and PriMock57-derived cases with corrections and negation.
-3. Add warm-up and randomized measurement order to the harness.
-4. Implement 6C experiment configurations.
-5. Build 6D aggregation and plotting scripts.
-6. Add a bounded evidence-repair loop.
-7. Run concurrency experiments and adaptive-policy evaluation.
+1. Execute 6C cache-enabled context-length runs on the real GPU deployment.
+2. Restart vLLM without prefix caching and execute the cache-disabled control.
+3. Run 6D analysis and check confidence intervals, quality thresholds, and deployment evidence.
+4. Add multiple synthetic and PriMock57-derived cases with corrections and negation.
+5. Add a bounded evidence-repair loop.
+6. Run concurrency experiments and adaptive-policy evaluation.

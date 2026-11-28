@@ -13,6 +13,7 @@ Project documentation:
 - [Core idea and research scope](docs/PROJECT_OVERVIEW.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
+- [Phase 6C/6D experiment protocol](docs/PHASE_6C_6D.md)
 - [Current status, tests, GPU experiment, and acceptance criteria](docs/STATUS_AND_VALIDATION.md)
 - [Repository and data policy](docs/REPOSITORY_POLICY.md)
 
@@ -45,7 +46,9 @@ The distinction between implemented and planned functionality is important.
 - Prometheus vLLM metric snapshots, optional local NVML sampling, and remote request-aligned GPU telemetry
 - Hugging Face tokenizer adapter for served open-weight models
 - A validated RunPod RTX 4090 deployment serving Qwen2.5-7B-Instruct
-- Thirty-four unit tests covering the pipeline, harness, policies, guardrails, and backend instrumentation
+- Controlled warm-up/measured experiment suites with randomized condition order
+- Automated CSV/JSON/Markdown aggregation, bootstrap intervals, and SVG figures
+- Forty unit tests covering the pipeline, harness, policies, guardrails, experiments, analysis, and backend instrumentation
 
 ### Not implemented yet
 
@@ -54,8 +57,7 @@ The distinction between implemented and planned functionality is important.
 - Retrieval-based context policy
 - Automatic evidence retrieval and note repair after a guardrail failure
 - Multi-step streaming agent execution
-- Controlled cold/warm, cache-pressure, memory-boundary, and OOM experiments
-- Automated result aggregation and visualization
+- Completed real-GPU controlled cache/memory experiment results (the framework is implemented; formal runs remain)
 - Concurrency and tail-latency experiments
 - Cache-aware adaptive context policy
 - Dataset-level evaluation and statistical comparison
@@ -410,7 +412,7 @@ The current auditor establishes structural and lexical evidence validity. It doe
 
 ### 6. vLLM and GPU/KV instrumentation
 
-**Status: 6A real vLLM integration and 6B request-aligned GPU telemetry implemented and validated on a RunPod RTX 4090. Controlled cache/memory experiments and automated analysis remain as 6C and 6D.**
+**Status: 6A and 6B are implemented and validated on a RunPod RTX 4090. The 6C experiment runner and 6D analyzer are implemented and locally validated; formal controlled GPU measurements remain.**
 
 Add an OpenAI-compatible local backend and direct systems measurements:
 
@@ -437,6 +439,41 @@ vllm serve <model-name> \
   --enable-prefix-caching \
   --enable-request-id-headers
 ```
+
+### 6C/6D controlled experiment workflow
+
+The committed stress case is synthetic and contains 120 timestamped segments and periodic corrections. Regenerate it deterministically if needed:
+
+```bash
+python3 scripts/generate_stress_transcript.py \
+  --output examples/synthetic_stress_transcript.json
+```
+
+With a cache-enabled vLLM server and GPU telemetry sidecar running on the configured ports:
+
+```bash
+python3 scripts/run_systems_experiments.py \
+  --plan configs/systems_experiments.example.json
+```
+
+This creates separate warm-up and measured benchmark directories, randomizes the context-length condition order with a recorded seed, and preserves the declared deployment metadata. Warm-ups are excluded from analysis by default.
+
+Prefix caching cannot be changed per request. To measure the cache-disabled control, stop the first server, restart vLLM without `--enable-prefix-caching`, then run:
+
+```bash
+python3 scripts/run_systems_experiments.py \
+  --plan configs/systems_experiments.cache_off.example.json
+```
+
+Aggregate one suite or a parent directory containing multiple suites:
+
+```bash
+python3 scripts/analyze_results.py \
+  --input results/systems \
+  --output results/analysis
+```
+
+The analyzer emits flattened runs and group summaries in CSV/JSON, a Markdown report, bootstrap confidence intervals for median TTFT/E2E, and SVG latency, GPU, and quality-latency figures. See [Phase 6C/6D experiment protocol](docs/PHASE_6C_6D.md).
 
 Copy and edit `configs/benchmark.vllm.example.json` so that `note_model` and the Hugging Face tokenizer model exactly match the served model, then run:
 

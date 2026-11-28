@@ -34,6 +34,6 @@ Out of scope for the current research prototype:
 
 ## Current status
 
-Phases 1–5 are implemented. Phase 6A (real vLLM connection) and 6B (request-aligned GPU telemetry) are implemented and validated. Phase 6C (controlled cache/memory experiments), 6D (automated analysis and visualization), phase 7 (concurrency), and phase 8 (latency-aware adaptation) remain.
+Phases 1–5 are implemented. Phase 6A (real vLLM connection) and 6B (request-aligned GPU telemetry) are implemented and validated. The phase 6C controlled experiment runner and phase 6D analysis pipeline are implemented and locally validated, but their formal real-GPU experiment is not yet complete. Phase 7 (concurrency) and phase 8 (latency-aware adaptation) remain.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), and [STATUS_AND_VALIDATION.md](STATUS_AND_VALIDATION.md).

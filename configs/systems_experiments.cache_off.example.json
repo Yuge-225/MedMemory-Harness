@@ -1,0 +1,29 @@
+{
+  "schema_version": "1",
+  "name": "qwen7b-prefix-cache-off-control",
+  "base_benchmark_config": "benchmark.vllm.stress.json",
+  "output_dir": "../results/systems",
+  "warmup_repetitions": 1,
+  "measured_repetitions": 5,
+  "randomize_condition_order": true,
+  "random_seed": 6950,
+  "conditions": [
+    {
+      "id": "medium_cache_off",
+      "label": "Medium context, prefix cache off",
+      "deployment": {
+        "prefix_caching": false,
+        "requires_server_restart": true,
+        "cache_setting_evidence": "verify that the vLLM command omits --enable-prefix-caching"
+      },
+      "overrides": {
+        "context_budget": {
+          "max_input_tokens": 4096,
+          "max_output_tokens": 384,
+          "reserved_instruction_tokens": 256,
+          "overflow_policy": "drop_oldest"
+        }
+      }
+    }
+  ]
+}
