@@ -2,12 +2,32 @@
   "schema_version": "1",
   "name": "qwen7b-context-stress",
   "dataset": {
-    "name": "synthetic-context-stress",
-    "version": "1",
+    "name": "synthetic-context-stress-suite",
+    "version": "2",
     "cases": [
       {
-        "id": "long-corrected-conversation",
-        "transcript": "../examples/synthetic_stress_transcript.json"
+        "id": "short_low_corrections",
+        "transcript": "../examples/synthetic_suite/short_low_corrections.json"
+      },
+      {
+        "id": "short_high_corrections",
+        "transcript": "../examples/synthetic_suite/short_high_corrections.json"
+      },
+      {
+        "id": "medium_low_corrections",
+        "transcript": "../examples/synthetic_suite/medium_low_corrections.json"
+      },
+      {
+        "id": "medium_high_corrections",
+        "transcript": "../examples/synthetic_suite/medium_high_corrections.json"
+      },
+      {
+        "id": "long_low_corrections",
+        "transcript": "../examples/synthetic_suite/long_low_corrections.json"
+      },
+      {
+        "id": "long_high_corrections",
+        "transcript": "../examples/synthetic_suite/long_high_corrections.json"
       }
     ]
   },

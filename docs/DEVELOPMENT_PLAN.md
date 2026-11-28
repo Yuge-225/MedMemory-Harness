@@ -60,7 +60,7 @@ Implemented: normal/pressure/critical states, queue/KV/GPU thresholds, recovery 
 1. Execute 6C cache-enabled context-length runs on the real GPU deployment.
 2. Restart vLLM without prefix caching and execute the cache-disabled control.
 3. Run 6D analysis and check confidence intervals, quality thresholds, and deployment evidence.
-4. Add multiple synthetic and PriMock57-derived cases with corrections and negation.
+4. Add a licensed PriMock57-derived evaluation subset with corrections and negation.
 5. Add a bounded evidence-repair loop.
 6. Run phase-7 GPU concurrency experiments and replay the initial adaptive policy.
 7. Add online adaptive-versus-fixed A/B validation using held-out workloads.

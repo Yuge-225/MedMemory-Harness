@@ -59,6 +59,7 @@ class LoadRequest:
 class ConcurrencyPlan:
     name: str
     base_config_path: Path
+    case_id: str | None
     output_dir: Path
     warmup_rounds: int
     measured_rounds: int
@@ -106,6 +107,7 @@ class ConcurrencyPlan:
         return cls(
             name=str(value.get("name", "concurrency-experiment")),
             base_config_path=base_config_path,
+            case_id=(str(value["case_id"]) if value.get("case_id") else None),
             output_dir=output_dir,
             warmup_rounds=warmups,
             measured_rounds=measured,
@@ -153,6 +155,7 @@ class ConcurrentLoadRunner:
             "started_at": utc_now(),
             "base_config_path": str(self.plan.base_config_path),
             "base_config_sha256": file_sha256(self.plan.base_config_path),
+            "case_id": self.plan.case_id,
             "plan": self.plan.raw_config,
             "plan_hash": canonical_json_hash(self.plan.raw_config),
             "environment": environment_snapshot(PROJECT_ROOT),

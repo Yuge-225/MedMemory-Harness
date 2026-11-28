@@ -32,7 +32,7 @@ python3 scripts/run_concurrency_experiments.py \
   --plan configs/concurrency_experiments.example.json
 ```
 
-The default matrix contains three policies and four concurrency levels. Each condition has one warm-up wave and five measured waves. Requests in a wave synchronize at a client barrier. Condition order is randomized with a recorded seed. One telemetry sampler covers the complete wave; starting one `nvidia-smi` sampler per request would add concurrency-dependent monitoring overhead.
+The default matrix contains three policies and four concurrency levels and explicitly selects the `medium_high_corrections` case from the six-case suite. Each condition has one warm-up wave and five measured waves. Requests in a wave synchronize at a client barrier. Condition order is randomized with a recorded seed. One telemetry sampler covers the complete wave; starting one `nvidia-smi` sampler per request would add concurrency-dependent monitoring overhead.
 
 Analyze the common results directory:
 

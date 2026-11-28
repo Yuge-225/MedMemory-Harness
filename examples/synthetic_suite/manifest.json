@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "name": "synthetic-context-stress-suite",
+  "deterministic": true,
+  "cases": [
+    {
+      "id": "short_low_corrections",
+      "file": "short_low_corrections.json",
+      "length_class": "short",
+      "correction_frequency": "low",
+      "segments": 24,
+      "words_per_segment": 25,
+      "correction_interval": 12
+    },
+    {
+      "id": "short_high_corrections",
+      "file": "short_high_corrections.json",
+      "length_class": "short",
+      "correction_frequency": "high",
+      "segments": 24,
+      "words_per_segment": 25,
+      "correction_interval": 4
+    },
+    {
+      "id": "medium_low_corrections",
+      "file": "medium_low_corrections.json",
+      "length_class": "medium",
+      "correction_frequency": "low",
+      "segments": 84,
+      "words_per_segment": 35,
+      "correction_interval": 21
+    },
+    {
+      "id": "medium_high_corrections",
+      "file": "medium_high_corrections.json",
+      "length_class": "medium",
+      "correction_frequency": "high",
+      "segments": 84,
+      "words_per_segment": 35,
+      "correction_interval": 7
+    },
+    {
+      "id": "long_low_corrections",
+      "file": "long_low_corrections.json",
+      "length_class": "long",
+      "correction_frequency": "low",
+      "segments": 120,
+      "words_per_segment": 35,
+      "correction_interval": 20
+    },
+    {
+      "id": "long_high_corrections",
+      "file": "long_high_corrections.json",
+      "length_class": "long",
+      "correction_frequency": "high",
+      "segments": 120,
+      "words_per_segment": 35,
+      "correction_interval": 5
+    }
+  ]
+}

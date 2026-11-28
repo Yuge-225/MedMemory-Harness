@@ -22,7 +22,7 @@ The cache-disabled control is a separate suite because vLLM prefix caching is a 
 
 ## Inputs and artifacts
 
-- `examples/synthetic_stress_transcript.json`: deterministic long transcript with corrections
+- `examples/synthetic_suite/`: six deterministic short/medium/long cases with low/high correction frequency
 - `configs/benchmark.vllm.stress.json`: common benchmark and native Qwen tokenizer
 - `configs/systems_experiments.example.json`: cache-enabled context-length suite
 - `configs/systems_experiments.cache_off.example.json`: cache-disabled medium-context control
@@ -94,5 +94,5 @@ The 6C/6D formal run passes only if all of the following hold:
 - Prometheus deltas can be server-wide. Do not attribute them to one request if concurrent traffic exists.
 - A declared deployment setting is not measured evidence; use the captured server command.
 - Context-policy order is randomized, but all runs on one server remain temporally correlated.
-- The synthetic transcript validates systems behavior, not clinical validity.
+- The synthetic suite validates controlled systems behavior, not clinical validity.
 - Cache hit rate alone does not establish lower user-visible latency; compare it with TTFT, prefill, and queue time.

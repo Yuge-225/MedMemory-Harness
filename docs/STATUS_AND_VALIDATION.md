@@ -17,6 +17,7 @@ Status date: 2026-11-28.
 - Recursive result aggregation with CSV/JSON/Markdown output and SVG figures
 - Barrier-synchronized concurrency waves and tail-latency/throughput aggregation
 - Stateful latency-aware context policy with hysteresis and offline signal replay
+- Six-case deterministic synthetic suite covering context length and correction frequency
 - Reproducible manifests, hashes, environment snapshots, run records, and traces
 
 ## Verification performed
@@ -24,7 +25,7 @@ Status date: 2026-11-28.
 ### Local verification
 
 - `python3 -m unittest discover -s tests -v`
-- Result: 46/46 tests passed after phase 7/8 local framework implementation
+- Result: 49/49 tests passed after multi-case dataset integration
 
 Phase 6C/6D offline validation:
 

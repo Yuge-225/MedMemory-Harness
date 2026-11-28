@@ -1,0 +1,233 @@
+{
+  "source": "synthetic_stress_generator",
+  "language": "en",
+  "duration_seconds": 95.0,
+  "segments": [
+    {
+      "segment_id": "seg_0000",
+      "start": 0.0,
+      "end": 3.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 0: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0001",
+      "start": 4.0,
+      "end": 7.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 2 days is confirmed. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0002",
+      "start": 8.0,
+      "end": 11.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 2: history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0003",
+      "start": 12.0,
+      "end": 15.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 3: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0004",
+      "start": 16.0,
+      "end": 19.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 4: the synthetic duration is 6 days. timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0005",
+      "start": 20.0,
+      "end": 23.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 6 days is confirmed. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0006",
+      "start": 24.0,
+      "end": 27.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 6: uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0007",
+      "start": 28.0,
+      "end": 31.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 7: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0008",
+      "start": 32.0,
+      "end": 35.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 8: the synthetic duration is 10 days. medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0009",
+      "start": 36.0,
+      "end": 39.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 10 days is confirmed. response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0010",
+      "start": 40.0,
+      "end": 43.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 10: context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0011",
+      "start": 44.0,
+      "end": 47.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 11: evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0012",
+      "start": 48.0,
+      "end": 51.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 12: the synthetic duration is 14 days. discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0013",
+      "start": 52.0,
+      "end": 55.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 14 days is confirmed. monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0014",
+      "start": 56.0,
+      "end": 59.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 14: review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0015",
+      "start": 60.0,
+      "end": 63.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 15: synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0016",
+      "start": 64.0,
+      "end": 67.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 16: the synthetic duration is 18 days. observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0017",
+      "start": 68.0,
+      "end": 71.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 18 days is confirmed. history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0018",
+      "start": 72.0,
+      "end": 75.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 18: symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0019",
+      "start": 76.0,
+      "end": 79.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 19: timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0020",
+      "start": 80.0,
+      "end": 83.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Actually, correction 20: the synthetic duration is 22 days. severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0021",
+      "start": 84.0,
+      "end": 87.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "The corrected synthetic duration of 22 days is confirmed. uncertainty followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0022",
+      "start": 88.0,
+      "end": 91.0,
+      "speaker_id": "PATIENT",
+      "speaker_role": "patient",
+      "text": "Synthetic observation 22: followup medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation",
+      "asr_confidence": null
+    },
+    {
+      "segment_id": "seg_0023",
+      "start": 92.0,
+      "end": 95.0,
+      "speaker_id": "DOCTOR",
+      "speaker_role": "doctor",
+      "text": "Synthetic observation 23: medication response context evidence discussion monitoring review synthetic observation history symptom timing severity uncertainty followup medication response context evidence discussion monitoring review synthetic observation history",
+      "asr_confidence": null
+    }
+  ],
+  "metadata": {
+    "synthetic": true,
+    "case_id": "short_high_corrections",
+    "length_class": "short",
+    "correction_frequency": "high",
+    "segments": 24,
+    "words_per_segment": 25,
+    "correction_interval": 4,
+    "purpose": "controlled context-length and prefix-stability stress test"
+  }
+}

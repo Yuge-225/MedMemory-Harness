@@ -29,8 +29,18 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _load_transcript(config: BenchmarkConfig) -> CanonicalTranscript:
-    case = config.cases[0]
+def _load_transcript(
+    config: BenchmarkConfig, case_id: str | None = None
+) -> CanonicalTranscript:
+    if case_id is None:
+        case = config.cases[0]
+    else:
+        case = next(
+            (candidate for candidate in config.cases if candidate.case_id == case_id),
+            None,
+        )
+        if case is None:
+            raise ValueError(f"Unknown concurrency case_id: {case_id}")
     value = json.loads(case.transcript_path.read_text(encoding="utf-8"))
     value["session_id"] = str(value.get("session_id") or f"concurrency_{case.case_id}")
     return CanonicalTranscript.from_dict(value)
@@ -105,7 +115,7 @@ def main() -> int:
     request_inference["vllm_enable_gpu_sampling"] = False
     request_inference["vllm_gpu_telemetry_url"] = None
     request_config = replace(config, inference=request_inference)
-    transcript = _load_transcript(config)
+    transcript = _load_transcript(config, plan.case_id)
     token_counter = build_token_counter(config.tokenizer)
     prepared_by_policy = {}
     prepared = {}

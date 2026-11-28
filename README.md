@@ -51,7 +51,8 @@ The distinction between implemented and planned functionality is important.
 - Automated CSV/JSON/Markdown aggregation, bootstrap intervals, and SVG figures
 - Synchronized concurrency waves, tail-latency/throughput aggregation, and failure isolation
 - A stateful latency-aware policy with hysteresis and offline signal replay
-- Forty-six unit tests covering the pipeline, harness, policies, guardrails, experiments, analysis, and backend instrumentation
+- A six-case synthetic factorial dataset spanning short/medium/long context and low/high correction frequency
+- Forty-nine unit tests covering the pipeline, harness, policies, guardrails, datasets, experiments, analysis, and backend instrumentation
 
 ### Not implemented yet
 
@@ -444,12 +445,14 @@ vllm serve <model-name> \
 
 ### 6C/6D controlled experiment workflow
 
-The committed stress case is synthetic and contains 120 timestamped segments and periodic corrections. Regenerate it deterministically if needed:
+The committed synthetic suite contains six deterministic cases: short, medium, and long conversations crossed with low and high correction frequency. Regenerate the entire suite with:
 
 ```bash
-python3 scripts/generate_stress_transcript.py \
-  --output examples/synthetic_stress_transcript.json
+python3 scripts/generate_synthetic_suite.py \
+  --output-dir examples/synthetic_suite
 ```
+
+`configs/benchmark.vllm.stress.json` uses all six cases. The concurrency plan explicitly selects `medium_high_corrections` so the 12-condition load matrix does not silently expand sixfold.
 
 With a cache-enabled vLLM server and GPU telemetry sidecar running on the configured ports:
 
