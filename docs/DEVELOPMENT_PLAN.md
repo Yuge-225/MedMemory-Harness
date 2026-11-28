@@ -13,8 +13,8 @@
 | 6B | Request-aligned GPU/KV telemetry | Complete |
 | 6C | Controlled cache and memory experiments | Framework complete; formal GPU runs pending |
 | 6D | Automated analysis and visualization | Framework complete; formal GPU analysis pending |
-| 7 | Concurrency deployment experiments | Pending |
-| 8 | Latency-aware adaptive context policy | Pending |
+| 7 | Concurrency deployment experiments | Framework complete; formal GPU runs pending |
+| 8 | Latency-aware adaptive context policy | Rule policy/replay complete; online GPU validation pending |
 
 ## Phase 6C: controlled systems experiments
 
@@ -47,9 +47,13 @@ Implemented: recursive result discovery, warm-up exclusion, CSV/JSON/Markdown ou
 
 Run controlled concurrency levels such as 1, 2, 4, and 8 streaming sessions. Report P50/P95/P99 latency, throughput, queue time, GPU saturation, preemption, cache pressure, errors, and session isolation. Randomize or counterbalance policy order to avoid warm-cache confounding.
 
+Implemented: barrier-synchronized waves, warm-up/measured separation, seeded condition order, request-level failure isolation, raw request/wave artifacts, and concurrency-specific aggregation.
+
 ## Phase 8: adaptive policy
 
 Create a transparent first policy using token budget, correction history, prefix stability, queue delay, TTFT, KV use, and GPU pressure. Optimize under explicit quality constraints. Reinforcement learning is optional and should not precede a rule-based or offline-optimized baseline.
+
+Implemented: normal/pressure/critical states, queue/KV/GPU thresholds, recovery hysteresis, quality-recovery behavior, configurable budgets, and offline signal replay with an explicit counterfactual limitation. Online A/B validation is pending.
 
 ## Immediate backlog
 
@@ -58,4 +62,5 @@ Create a transparent first policy using token budget, correction history, prefix
 3. Run 6D analysis and check confidence intervals, quality thresholds, and deployment evidence.
 4. Add multiple synthetic and PriMock57-derived cases with corrections and negation.
 5. Add a bounded evidence-repair loop.
-6. Run concurrency experiments and adaptive-policy evaluation.
+6. Run phase-7 GPU concurrency experiments and replay the initial adaptive policy.
+7. Add online adaptive-versus-fixed A/B validation using held-out workloads.

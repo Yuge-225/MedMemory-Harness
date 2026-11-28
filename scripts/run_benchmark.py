@@ -23,7 +23,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_runner(config: BenchmarkConfig) -> BenchmarkRunner:
+def settings_for_config(config: BenchmarkConfig):
     settings = load_settings()
     inference = config.inference
     if inference:
@@ -51,8 +51,12 @@ def build_runner(config: BenchmarkConfig) -> BenchmarkRunner:
                 inference.get("vllm_gpu_device_index", settings.vllm_gpu_device_index)
             ),
             vllm_gpu_telemetry_url=(
-                str(inference["vllm_gpu_telemetry_url"])
-                if inference.get("vllm_gpu_telemetry_url")
+                (
+                    str(inference["vllm_gpu_telemetry_url"])
+                    if inference.get("vllm_gpu_telemetry_url")
+                    else None
+                )
+                if "vllm_gpu_telemetry_url" in inference
                 else settings.vllm_gpu_telemetry_url
             ),
             vllm_gpu_telemetry_interval_seconds=float(
@@ -62,10 +66,16 @@ def build_runner(config: BenchmarkConfig) -> BenchmarkRunner:
                 )
             ),
         )
-    return BenchmarkRunner(
-        SessionStore(settings.data_dir),
-        build_note_generator(settings),
-    )
+    return settings
+
+
+def build_generator(config: BenchmarkConfig):
+    return build_note_generator(settings_for_config(config))
+
+
+def build_runner(config: BenchmarkConfig) -> BenchmarkRunner:
+    settings = settings_for_config(config)
+    return BenchmarkRunner(SessionStore(settings.data_dir), build_note_generator(settings))
 
 
 def run_config(config: BenchmarkConfig) -> dict:

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "name": "latency-aware-context-policy-v1",
+  "thresholds": {
+    "normal_budget": 7168,
+    "pressure_budget": 4096,
+    "critical_budget": 2048,
+    "long_context_tokens": 4096,
+    "pressure_queue_ms": 300.0,
+    "critical_queue_ms": 1000.0,
+    "recovery_queue_ms": 150.0,
+    "pressure_kv_usage": 0.75,
+    "critical_kv_usage": 0.90,
+    "recovery_kv_usage": 0.55,
+    "pressure_gpu_percent": 90.0,
+    "recovery_gpu_percent": 70.0,
+    "stable_prefix_min_reuse": 0.65
+  },
+  "notes": [
+    "Thresholds are initial hypotheses, not validated operating points.",
+    "Tune only on development runs and evaluate on held-out workloads.",
+    "A quality failure requests more complete context unless the system is under critical pressure."
+  ]
+}

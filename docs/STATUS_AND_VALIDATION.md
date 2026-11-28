@@ -1,6 +1,6 @@
 # Status, Tests, and Acceptance Criteria
 
-Status date: 2026-11-27.
+Status date: 2026-11-28.
 
 ## Completed implementation
 
@@ -15,6 +15,8 @@ Status date: 2026-11-27.
 - Remote request-aligned GPU telemetry sampler and `nvidia-smi` sidecar
 - Seeded warm-up/measured systems experiment suites with condition overrides
 - Recursive result aggregation with CSV/JSON/Markdown output and SVG figures
+- Barrier-synchronized concurrency waves and tail-latency/throughput aggregation
+- Stateful latency-aware context policy with hysteresis and offline signal replay
 - Reproducible manifests, hashes, environment snapshots, run records, and traces
 
 ## Verification performed
@@ -22,7 +24,7 @@ Status date: 2026-11-27.
 ### Local verification
 
 - `python3 -m unittest discover -s tests -v`
-- Result: 40/40 tests passed after phase 6C/6D framework implementation
+- Result: 46/46 tests passed after phase 7/8 local framework implementation
 
 Phase 6C/6D offline validation:
 
@@ -31,6 +33,13 @@ Phase 6C/6D offline validation:
 - Warm-up rows were excluded by default.
 - CSV, JSON, Markdown, and three SVG outputs were generated.
 - This validates orchestration and artifact generation only; it is not GPU performance evidence.
+
+Phase 7/8 offline validation:
+
+- Two concurrency conditions completed one warm-up and two measured waves each.
+- Nine total requests completed with zero execution failures; six measured requests and four measured waves were analyzed.
+- Request/wave JSONL, CSV/JSON/Markdown summaries, and adaptive decision artifacts were generated.
+- Synthetic offline throughput is not reported as deployment performance; GPU metrics correctly remained missing.
 
 ### Real vLLM verification
 
@@ -106,6 +115,18 @@ Phase 6B meets these criteria in code and in a real RTX 4090 validation. The SSH
 
 The framework meets these criteria in unit and offline end-to-end tests. Formal 6C/6D completion requires cache-enabled and cache-disabled runs on a verified GPU deployment followed by analysis of those real measurements.
 
+### Phases 7 and 8
+
+- Concurrent clients are synchronized at a barrier and failures are isolated per request.
+- Warm-up and measured waves are distinguished and condition order is seeded.
+- Request and wave artifacts retain concurrency, strategy, budget, and deployment metadata.
+- Analysis reports P50/P95/P99 latency, throughput, execution success, and quality pass rate.
+- Adaptive decisions record the input signals, selected strategy, budget, state, and reason codes.
+- Recovery hysteresis prevents immediate oscillation between compact and full contexts.
+- Offline replay explicitly refuses to claim unobserved counterfactual performance.
+
+The local framework meets these criteria. Phase 7 requires real GPU load measurements. Phase 8 additionally requires online adaptive-versus-fixed validation on held-out workloads.
+
 ## Remaining risks
 
 - Current dataset coverage is insufficient for statistical claims.
@@ -116,3 +137,4 @@ The framework meets these criteria in unit and offline end-to-end tests. Formal 
 - No semantic entailment evaluator or automatic repair loop exists yet.
 - No concurrency, OOM-boundary, or cache-eviction experiment has been completed.
 - No formal 6C cache-on/cache-off GPU dataset has been collected yet.
+- Adaptive thresholds are hypotheses and have not been tuned or validated on GPU results.

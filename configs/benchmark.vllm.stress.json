@@ -20,12 +20,10 @@
     "note_provider": "vllm",
     "note_model": "medmemory-qwen-7b",
     "vllm_base_url": "http://127.0.0.1:8001/v1",
-    "vllm_api_key": "EMPTY",
     "vllm_metrics_url": "http://127.0.0.1:8001/metrics",
     "vllm_timeout_seconds": 180,
     "vllm_enable_gpu_sampling": true,
     "vllm_gpu_device_index": 0,
-    "vllm_gpu_telemetry_url": "http://127.0.0.1:8010/gpu",
     "vllm_gpu_telemetry_interval_seconds": 0.1
   },
   "replay": {

@@ -14,6 +14,7 @@ Project documentation:
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
 - [Phase 6C/6D experiment protocol](docs/PHASE_6C_6D.md)
+- [Phase 7/8 load and adaptive-policy protocol](docs/PHASE_7_8.md)
 - [Current status, tests, GPU experiment, and acceptance criteria](docs/STATUS_AND_VALIDATION.md)
 - [Repository and data policy](docs/REPOSITORY_POLICY.md)
 
@@ -48,7 +49,9 @@ The distinction between implemented and planned functionality is important.
 - A validated RunPod RTX 4090 deployment serving Qwen2.5-7B-Instruct
 - Controlled warm-up/measured experiment suites with randomized condition order
 - Automated CSV/JSON/Markdown aggregation, bootstrap intervals, and SVG figures
-- Forty unit tests covering the pipeline, harness, policies, guardrails, experiments, analysis, and backend instrumentation
+- Synchronized concurrency waves, tail-latency/throughput aggregation, and failure isolation
+- A stateful latency-aware policy with hysteresis and offline signal replay
+- Forty-six unit tests covering the pipeline, harness, policies, guardrails, experiments, analysis, and backend instrumentation
 
 ### Not implemented yet
 
@@ -58,8 +61,7 @@ The distinction between implemented and planned functionality is important.
 - Automatic evidence retrieval and note repair after a guardrail failure
 - Multi-step streaming agent execution
 - Completed real-GPU controlled cache/memory experiment results (the framework is implemented; formal runs remain)
-- Concurrency and tail-latency experiments
-- Cache-aware adaptive context policy
+- Completed real-GPU concurrency and adaptive-policy results (the local frameworks are implemented)
 - Dataset-level evaluation and statistical comparison
 
 The current `append_only_structured` strategy is only a structured serialization baseline. It stores one observation per segment but does not yet extract entities, merge facts, or resolve corrections.
@@ -508,11 +510,14 @@ Then configure the benchmark client without placing the token in the benchmark J
 ```bash
 export MEDMEMORY_GPU_TELEMETRY_URL=http://127.0.0.1:9400/telemetry
 export MEDMEMORY_GPU_TELEMETRY_TOKEN='<random-token>'
+export MEDMEMORY_VLLM_API_KEY='<server-api-key>'
 ```
 
 Alternatively set `vllm_gpu_telemetry_url` in the inference section. The sampler records wall-clock timestamps, GPU and memory utilization, VRAM, power, and temperature throughout each inference request. The full timeline is stored in the run record; peak and mean values are promoted to benchmark metrics.
 
 ### 7. Concurrency deployment experiments
+
+**Status: synchronized load runner and analyzer implemented and locally tested; formal GPU measurements pending.**
 
 Evaluate steady-state and tail latency under multiple simultaneous streaming sessions.
 
@@ -525,7 +530,22 @@ Deliverables:
 - GPU saturation, cache eviction, and OOM reporting
 - Session isolation checks
 
+The example plan covers three context policies at concurrency 1, 2, 4, and 8. Each wave uses a barrier so clients begin together; one failed request does not discard the remaining wave. GPU telemetry is sampled once per wave rather than once per concurrent request, avoiding monitoring-induced `nvidia-smi` load.
+
+```bash
+python3 scripts/run_concurrency_experiments.py \
+  --plan configs/concurrency_experiments.example.json
+
+python3 scripts/analyze_concurrency.py \
+  --input results/concurrency \
+  --output results/concurrency-analysis
+```
+
+Warm-up waves are excluded by default. Under concurrency, overlapping Prometheus deltas are server-scoped and must not be interpreted as per-request causal measurements.
+
 ### 8. Latency-aware adaptive policy
+
+**Status: first transparent rule-based controller and offline signal replay implemented; thresholds and online benefit remain unvalidated.**
 
 Use measured signals to choose context dynamically under explicit quality constraints.
 
@@ -539,6 +559,17 @@ Candidate inputs include:
 - Queue delay, TTFT, and GPU memory pressure
 
 The first implementation should use transparent rules or offline parameter optimization. Reinforcement learning is not required for the initial study.
+
+The controller has `normal`, `pressure`, and `critical` states. It uses separate enter/recovery thresholds so small metric fluctuations do not cause rapid policy switching. Replay phase-7 request signals with:
+
+```bash
+python3 scripts/evaluate_adaptive_policy.py \
+  --input results/concurrency/<suite>/requests.jsonl \
+  --config configs/adaptive_policy.example.json \
+  --output results/adaptive-replay
+```
+
+This replay validates deterministic decisions only. It cannot estimate the latency or quality of an action that was not actually executed; online controlled validation remains required.
 
 ## Evaluation plan
 

@@ -56,6 +56,22 @@ traces/<run>.json   nested stage timings and trace attributes
 
 The current execution is a bounded one-generation pipeline. Retrieval, automatic repair, and multi-step execution remain future agent-loop work.
 
+The concurrency harness adds barrier-synchronized request waves. It stores request-level results separately from wave-level makespan and throughput so one failed request does not erase the behavior of its peers. Warm-up and measured phases are explicit.
+
+The first adaptive controller sits above the context-policy interface:
+
+```text
+queue + KV + GPU + context + prefix + quality signals
+                         |
+                         v
+           normal / pressure / critical state
+                         |
+                         v
+             strategy + input-token budget
+```
+
+It is stateful only for hysteresis; every decision records reason codes. Offline replay validates decision behavior, while real benefit requires an online controlled comparison.
+
 ## Systems Backend
 
 The vLLM adapter uses the OpenAI-compatible streaming API and measures TTFT, E2E latency, content intervals, and estimated time per output token. Prometheus snapshots provide server-wide queue, prefill, decode, token, KV-cache, prefix-cache, and preemption deltas.
@@ -74,5 +90,7 @@ Aggregate values are promoted into run metrics, while the complete timeline rema
 - Client TTFT/E2E is request-specific.
 - vLLM Prometheus deltas are server-wide between snapshots; per-request attribution is valid only on an otherwise idle server.
 - GPU telemetry is sampled and time-aligned, not causal attribution by itself.
+- Under concurrency, overlapping Prometheus deltas are workload-scoped and cannot be assigned independently to each request.
+- Offline adaptive replay cannot infer the outcome of an action that was not executed.
 - Regex token counts are approximate. Formal model experiments must use the served model's tokenizer.
 - Structural evidence checks do not prove semantic entailment.

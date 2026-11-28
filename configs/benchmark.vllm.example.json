@@ -20,7 +20,6 @@
     "note_provider": "vllm",
     "note_model": "your-served-model-name",
     "vllm_base_url": "http://127.0.0.1:8001/v1",
-    "vllm_api_key": "EMPTY",
     "vllm_metrics_url": "http://127.0.0.1:8001/metrics",
     "vllm_timeout_seconds": 120,
     "vllm_enable_gpu_sampling": false,
