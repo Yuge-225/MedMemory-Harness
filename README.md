@@ -4,7 +4,7 @@ MedMemory Harness is a research prototype for studying context management in lon
 
 > How should an agent select, update, verify, and lay out context so that it preserves factual accuracy while reducing token use, latency, and inference-memory cost?
 
-The project contains a working end-to-end pipeline for transcript ingestion, interchangeable memory strategies, evidence-audited SOAP-note generation, reproducible replay, and an instrumented vLLM backend. The current milestone is controlled GPU/KV experimentation followed by concurrency and latency-aware context adaptation.
+The project contains a working end-to-end pipeline for transcript ingestion, interchangeable memory strategies, evidence-audited SOAP-note generation, reproducible replay, and an instrumented vLLM backend. GPU experiments cover synthetic concurrent requests and single-request inference on PriMock57. Live adaptive switching and a verified cache-off comparison remain open.
 
 This repository is research software. It is not intended for patient care or clinical decision-making.
 
@@ -16,7 +16,20 @@ Project documentation:
 - [Phase 6C/6D experiment protocol](docs/PHASE_6C_6D.md)
 - [Phase 7/8 load and adaptive-policy protocol](docs/PHASE_7_8.md)
 - [Current status, tests, GPU experiment, and acceptance criteria](docs/STATUS_AND_VALIDATION.md)
+- [PriMock57 GPU results and reproduction](docs/results/PRIMOCK57_GPU_2026-11-30.md)
 - [Repository and data policy](docs/REPOSITORY_POLICY.md)
+
+## Latest benchmark results
+
+On one RTX 4090 running Qwen2.5-7B-Instruct, all 153 requests on 51 held-out PriMock57 manual transcripts completed at concurrency 1. Both structured policies reduced time to first token. Completion-time differences were inconclusive in the paired comparison.
+
+| Policy | Median first-token wait | Median note completion | Automatic audit |
+|---|---:|---:|---:|
+| Full transcript | 575 ms | 6.24 s | 51/51 |
+| Correction-aware | 537 ms | 6.37 s | 51/51 |
+| Stable prefix | 524 ms | 6.41 s | 49/51 |
+
+An assistant-led spot-check found factual errors in notes that passed the automatic audit. The [detailed results](docs/results/PRIMOCK57_GPU_2026-11-30.md) include the spot-check, paired confidence intervals, all request metrics, and the reproduction steps.
 
 ## Project status
 
@@ -52,18 +65,19 @@ The distinction between implemented and planned functionality is important.
 - Synchronized concurrency waves, tail-latency/throughput aggregation, and failure isolation
 - A stateful latency-aware policy with hysteresis and offline signal replay
 - A six-case synthetic factorial dataset spanning short/medium/long context and low/high correction frequency
-- Forty-nine unit tests covering the pipeline, harness, policies, guardrails, datasets, experiments, analysis, and backend instrumentation
+- PriMock57 manual-transcript adapter and held-out GPU evaluation
+- Fifty-three unit tests covering the pipeline, harness, policies, guardrails, datasets, experiments, analysis, and backend instrumentation
 
 ### Not implemented yet
 
-- PriMock57-specific dataset adapter and real-time audio/VAD replay
+- Real-time audio/VAD replay for PriMock57
 - Model-assisted clinical fact extraction beyond the current transparent heuristic baseline
 - Retrieval-based context policy
 - Automatic evidence retrieval and note repair after a guardrail failure
 - Multi-step streaming agent execution
-- Completed real-GPU controlled cache/memory experiment results (the framework is implemented; formal runs remain)
-- Completed real-GPU concurrency and adaptive-policy results (the local frameworks are implemented)
-- Dataset-level evaluation and statistical comparison
+- Explicit cache-disabled GPU control with verified effective settings
+- Multi-case PriMock57 concurrency measurements and online adaptive-policy validation
+- Independent semantic quality evaluation across the dataset
 
 The current `append_only_structured` strategy is only a structured serialization baseline. It stores one observation per segment but does not yet extract entities, merge facts, or resolve corrections.
 
@@ -415,7 +429,7 @@ The current auditor establishes structural and lexical evidence validity. It doe
 
 ### 6. vLLM and GPU/KV instrumentation
 
-**Status: 6A and 6B are implemented and validated on a RunPod RTX 4090. The 6C experiment runner and 6D analyzer are implemented and locally validated; formal controlled GPU measurements remain.**
+**Status: 6A and 6B were validated on a RunPod RTX 4090. The 6C/6D GPU measurements include a configured cache-on run and a comparison run whose effective cache-off setting remains unverified.**
 
 Add an OpenAI-compatible local backend and direct systems measurements:
 
@@ -463,7 +477,7 @@ python3 scripts/run_systems_experiments.py \
 
 This creates separate warm-up and measured benchmark directories, randomizes the context-length condition order with a recorded seed, and preserves the declared deployment metadata. Warm-ups are excluded from analysis by default.
 
-Prefix caching cannot be changed per request. To measure the cache-disabled control, stop the first server, restart vLLM without `--enable-prefix-caching`, then run:
+Prefix caching is a deployment setting. To measure the cache-disabled control, restart vLLM with the explicit disable flag supported by the pinned version, such as `--disable-prefix-caching`, and verify the effective setting before running the control. [vLLM engine arguments](https://docs.vllm.ai/en/stable/configuration/engine_args/)
 
 ```bash
 python3 scripts/run_systems_experiments.py \
@@ -520,7 +534,7 @@ Alternatively set `vllm_gpu_telemetry_url` in the inference section. The sampler
 
 ### 7. Concurrency deployment experiments
 
-**Status: synchronized load runner and analyzer implemented and locally tested; formal GPU measurements pending.**
+**Status: the synthetic RTX 4090 concurrency study completed 270 requests with zero execution failures. The workload used one high-correction case.**
 
 Evaluate steady-state and tail latency under multiple simultaneous streaming sessions.
 
@@ -548,7 +562,7 @@ Warm-up waves are excluded by default. Under concurrency, overlapping Prometheus
 
 ### 8. Latency-aware adaptive policy
 
-**Status: first transparent rule-based controller and offline signal replay implemented; thresholds and online benefit remain unvalidated.**
+**Status: the controller processed 225 measured synthetic requests in offline signal replay and made zero strategy switches. Online outcomes remain unmeasured.**
 
 Use measured signals to choose context dynamically under explicit quality constraints.
 

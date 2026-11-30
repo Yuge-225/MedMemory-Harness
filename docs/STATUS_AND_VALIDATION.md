@@ -1,6 +1,8 @@
 # Status, Tests, and Acceptance Criteria
 
-Status date: 2026-11-28.
+Status date: 2026-11-30.
+
+The [PriMock57 GPU evaluation](results/PRIMOCK57_GPU_2026-11-30.md) completed 18 final pilot requests and 153 held-out requests with zero execution failures. The report includes the latency comparison, quality audit, and content spot-check.
 
 ## Completed implementation
 
@@ -25,7 +27,7 @@ Status date: 2026-11-28.
 ### Local verification
 
 - `python3 -m unittest discover -s tests -v`
-- Result: 49/49 tests passed after multi-case dataset integration
+- Result: 53/53 tests passed during the PriMock57 benchmark preparation and GPU-container verification
 
 Phase 6C/6D offline validation:
 
@@ -114,7 +116,7 @@ Phase 6B meets these criteria in code and in a real RTX 4090 validation. The SSH
 - Latency and resource summaries include P50/P95/P99; median TTFT/E2E include bootstrap intervals.
 - Missing metrics remain missing rather than being imputed as zero.
 
-The framework meets these criteria in unit and offline end-to-end tests. Formal 6C/6D completion requires cache-enabled and cache-disabled runs on a verified GPU deployment followed by analysis of those real measurements.
+The framework meets these criteria in unit and offline end-to-end tests. The November 29 synthetic GPU runs produced 324 cache-enabled and 108 comparison requests. The comparison deployment omitted the enable flag and its effective cache-off state was not verified. A controlled cache effect still requires an explicitly disabled and verified deployment.
 
 ### Phases 7 and 8
 
@@ -126,16 +128,16 @@ The framework meets these criteria in unit and offline end-to-end tests. Formal 
 - Recovery hysteresis prevents immediate oscillation between compact and full contexts.
 - Offline replay explicitly refuses to claim unobserved counterfactual performance.
 
-The local framework meets these criteria. Phase 7 requires real GPU load measurements. Phase 8 additionally requires online adaptive-versus-fixed validation on held-out workloads.
+The November 29 Phase 7 run completed 270 RTX 4090 requests with zero execution failures across 12 conditions on one synthetic case. Phase 8 replayed 225 measured requests, with zero switches under the configured thresholds. Phase 8 still requires online adaptive-versus-fixed validation on held-out workloads.
 
 ## Remaining risks
 
-- Current dataset coverage is insufficient for statistical claims.
+- The PriMock57 latency comparison covers 51 held-out acted cases at concurrency 1. Its content spot-check covers three of those cases.
 - Full-transcript output produced invalid timestamp-like evidence IDs in the initial test.
 - Fixed run order can confound policy effects with cache warming.
 - Prometheus deltas are server-wide, not inherently request-specific.
 - The current heuristic fact extractor is not a general clinical information-extraction system.
 - No semantic entailment evaluator or automatic repair loop exists yet.
-- No concurrency, OOM-boundary, or cache-eviction experiment has been completed.
-- No formal 6C cache-on/cache-off GPU dataset has been collected yet.
-- Adaptive thresholds are hypotheses and have not been tuned or validated on GPU results.
+- OOM boundaries, cache eviction, and concurrent PriMock57 requests remain unmeasured.
+- The formal cache-disabled control needs a verified rerun.
+- The current thresholds produced zero adaptive switches in replay.

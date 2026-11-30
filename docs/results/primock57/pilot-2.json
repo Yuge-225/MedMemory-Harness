@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "name": "primock57-pilot-2",
+  "dataset": {
+    "name": "PriMock57 human transcripts",
+    "version": "cd2ac707ad03cb4d2531f4ec6b90c659bf4357c5",
+    "cases": [
+      {
+        "id": "day1_consultation07",
+        "transcript": "transcripts/day1_consultation07.json"
+      },
+      {
+        "id": "day5_consultation09",
+        "transcript": "transcripts/day5_consultation09.json"
+      }
+    ]
+  },
+  "strategies": [
+    "stable_prefix_ledger",
+    "full_transcript",
+    "correction_aware_structured"
+  ],
+  "inference": {
+    "note_provider": "vllm",
+    "note_model": "medmemory-qwen-7b",
+    "vllm_base_url": "http://127.0.0.1:8000/v1",
+    "vllm_metrics_url": "http://127.0.0.1:8000/metrics",
+    "vllm_timeout_seconds": 180,
+    "vllm_enable_gpu_sampling": false,
+    "vllm_gpu_device_index": 0,
+    "vllm_gpu_telemetry_url": null,
+    "vllm_gpu_telemetry_interval_seconds": 0.1
+  },
+  "replay": {
+    "mode": "segment_batches",
+    "batch_size": 16
+  },
+  "tokenizer": {
+    "kind": "huggingface",
+    "model": "Qwen/Qwen2.5-7B-Instruct"
+  },
+  "context_budget": {
+    "max_input_tokens": 6144,
+    "max_output_tokens": 1024,
+    "reserved_instruction_tokens": 256,
+    "overflow_policy": "drop_oldest"
+  },
+  "quality_guardrails": {
+    "enabled": true,
+    "fail_on_error": false,
+    "min_evidence_precision": 1.0,
+    "min_claim_coverage": 1.0
+  },
+  "task": "generate_soap_note",
+  "repetitions": 1,
+  "output_dir": "gpu-results"
+}

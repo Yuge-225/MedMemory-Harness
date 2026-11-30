@@ -51,7 +51,7 @@ Deployment declarations are provenance, not proof. Preserve the actual server co
      --plan configs/systems_experiments.example.json
    ```
 
-5. Stop vLLM, restart it with the same settings but without `--enable-prefix-caching`, and preserve the new command.
+5. Stop vLLM and restart it with the same settings and the explicit cache-disable flag for the pinned version. Preserve the command and verify the effective cache configuration before measurement. [vLLM engine arguments](https://docs.vllm.ai/en/stable/configuration/engine_args/)
 6. Run the cache-disabled plan:
 
    ```bash

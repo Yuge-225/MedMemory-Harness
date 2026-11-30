@@ -1,0 +1,460 @@
+{
+  "dataset": {
+    "name": "PriMock57",
+    "source": "https://github.com/babylonhealth/primock57",
+    "paper": "https://aclanthology.org/2022.acl-short.65/",
+    "license": "CC BY 4.0",
+    "revision": "cd2ac707ad03cb4d2531f4ec6b90c659bf4357c5",
+    "cases": 57,
+    "utterances": 6727
+  },
+  "protocol": {
+    "project_revision": "60cf90326eff62ca31c9bfc580f9eae6c356aac7",
+    "hardware": "NVIDIA RTX 4090",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "vllm_version": "0.34.0",
+    "concurrency": 1,
+    "repetitions_per_case_strategy": 1,
+    "pilot_cases": 6,
+    "heldout_cases": 51,
+    "max_input_tokens": 6144,
+    "reserved_instruction_tokens": 256,
+    "max_output_tokens": 1024,
+    "overflow_policy": "drop_oldest",
+    "cache_setting": "prefix caching explicitly enabled for all strategies",
+    "paired_bootstrap_repetitions": 2000,
+    "timing_scope": "GPU inference starting from prepared text",
+    "initial_pilot_at_512_output_tokens": {
+      "completed": 17,
+      "failed": 1,
+      "failure_class": "output_truncated"
+    }
+  },
+  "spot_check": {
+    "method": "Assistant reviewed four preselected source-backed facts per case against each generated note. Missing details were scored as missing. No independent clinical reviewer.",
+    "anchor_count_per_strategy": 12,
+    "structured_audits_passed": 9,
+    "by_case": {
+      "day1_consultation09": {
+        "full_transcript": {
+          "present": 3,
+          "missing": 1,
+          "contradicted": 0
+        },
+        "correction_aware_structured": {
+          "present": 2,
+          "missing": 1,
+          "contradicted": 1
+        },
+        "stable_prefix_ledger": {
+          "present": 1,
+          "missing": 2,
+          "contradicted": 1
+        }
+      },
+      "day1_consultation15": {
+        "full_transcript": {
+          "present": 4,
+          "missing": 0,
+          "contradicted": 0
+        },
+        "correction_aware_structured": {
+          "present": 4,
+          "missing": 0,
+          "contradicted": 0
+        },
+        "stable_prefix_ledger": {
+          "present": 4,
+          "missing": 0,
+          "contradicted": 0
+        }
+      },
+      "day4_consultation01": {
+        "full_transcript": {
+          "present": 2,
+          "missing": 1,
+          "contradicted": 1
+        },
+        "correction_aware_structured": {
+          "present": 2,
+          "missing": 2,
+          "contradicted": 0
+        },
+        "stable_prefix_ledger": {
+          "present": 2,
+          "missing": 2,
+          "contradicted": 0
+        }
+      }
+    },
+    "example": "Two policies reported three weeks of urinary symptoms. The transcript and reference note indicate three days. The automatic audit accepted both notes."
+  },
+  "source_archive_sha256": "31becf78bbba4e4f5b825038c0eb7a1ef8cd3eac3e16d2ac11ac6df991069dca",
+  "results": {
+    "pilot": {
+      "correction_aware_structured": {
+        "attempted": 6,
+        "completed": 6,
+        "audit_passed": 6,
+        "context_truncated": 1,
+        "audit_issues": {
+          "possible_negation_loss": 8
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 6,
+            "p50": 4711.5,
+            "p95": 5695.0
+          },
+          "ttft_ms": {
+            "n": 6,
+            "p50": 36.912,
+            "p95": 47.699
+          },
+          "inference_e2e_ms": {
+            "n": 6,
+            "p50": 6432.728,
+            "p95": 6894.072
+          },
+          "completion_tokens": {
+            "n": 6,
+            "p50": 398.0,
+            "p95": 426.25
+          }
+        },
+        "paired_vs_full": {
+          "context_tokens": {
+            "cases": 6,
+            "median_difference": -432.0,
+            "bootstrap_95": [
+              -653.0,
+              -51.5
+            ],
+            "faster_or_smaller": 5
+          },
+          "ttft_ms": {
+            "cases": 6,
+            "median_difference": -2.645,
+            "bootstrap_95": [
+              -10.813,
+              7.523
+            ],
+            "faster_or_smaller": 3
+          },
+          "inference_e2e_ms": {
+            "cases": 6,
+            "median_difference": -135.619,
+            "bootstrap_95": [
+              -902.475,
+              1082.737
+            ],
+            "faster_or_smaller": 3
+          },
+          "completion_tokens": {
+            "cases": 6,
+            "median_difference": -8.5,
+            "bootstrap_95": [
+              -54.5,
+              67.5
+            ],
+            "faster_or_smaller": 3
+          }
+        }
+      },
+      "full_transcript": {
+        "attempted": 6,
+        "completed": 6,
+        "audit_passed": 6,
+        "context_truncated": 1,
+        "audit_issues": {
+          "possible_negation_loss": 6
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 6,
+            "p50": 5166.0,
+            "p95": 5805.25
+          },
+          "ttft_ms": {
+            "n": 6,
+            "p50": 40.334,
+            "p95": 48.366
+          },
+          "inference_e2e_ms": {
+            "n": 6,
+            "p50": 5942.905,
+            "p95": 7658.83
+          },
+          "completion_tokens": {
+            "n": 6,
+            "p50": 366.5,
+            "p95": 472.75
+          }
+        },
+        "paired_vs_full": {}
+      },
+      "stable_prefix_ledger": {
+        "attempted": 6,
+        "completed": 6,
+        "audit_passed": 6,
+        "context_truncated": 1,
+        "audit_issues": {
+          "possible_negation_loss": 6
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 6,
+            "p50": 4545.0,
+            "p95": 5666.5
+          },
+          "ttft_ms": {
+            "n": 6,
+            "p50": 35.569,
+            "p95": 44.367
+          },
+          "inference_e2e_ms": {
+            "n": 6,
+            "p50": 5834.867,
+            "p95": 7170.733
+          },
+          "completion_tokens": {
+            "n": 6,
+            "p50": 360.0,
+            "p95": 443.5
+          }
+        },
+        "paired_vs_full": {
+          "context_tokens": {
+            "cases": 6,
+            "median_difference": -599.0,
+            "bootstrap_95": [
+              -720.5,
+              -92.5
+            ],
+            "faster_or_smaller": 5
+          },
+          "ttft_ms": {
+            "cases": 6,
+            "median_difference": -3.812,
+            "bootstrap_95": [
+              -9.074,
+              2.736
+            ],
+            "faster_or_smaller": 4
+          },
+          "inference_e2e_ms": {
+            "cases": 6,
+            "median_difference": -373.332,
+            "bootstrap_95": [
+              -1246.234,
+              529.987
+            ],
+            "faster_or_smaller": 4
+          },
+          "completion_tokens": {
+            "cases": 6,
+            "median_difference": -22.5,
+            "bootstrap_95": [
+              -76.5,
+              33.5
+            ],
+            "faster_or_smaller": 4
+          }
+        }
+      }
+    },
+    "heldout": {
+      "correction_aware_structured": {
+        "attempted": 51,
+        "completed": 51,
+        "audit_passed": 51,
+        "context_truncated": 6,
+        "audit_issues": {
+          "possible_negation_loss": 41
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 51,
+            "p50": 4967,
+            "p95": 5868.0
+          },
+          "ttft_ms": {
+            "n": 51,
+            "p50": 537.419,
+            "p95": 644.275
+          },
+          "inference_e2e_ms": {
+            "n": 51,
+            "p50": 6373.582,
+            "p95": 7704.757
+          },
+          "completion_tokens": {
+            "n": 51,
+            "p50": 362,
+            "p95": 443.0
+          }
+        },
+        "paired_vs_full": {
+          "context_tokens": {
+            "cases": 51,
+            "median_difference": -275,
+            "bootstrap_95": [
+              -361.0,
+              -235.0
+            ],
+            "faster_or_smaller": 47
+          },
+          "ttft_ms": {
+            "cases": 51,
+            "median_difference": -30.033,
+            "bootstrap_95": [
+              -37.723,
+              -23.29
+            ],
+            "faster_or_smaller": 46
+          },
+          "inference_e2e_ms": {
+            "cases": 51,
+            "median_difference": 108.181,
+            "bootstrap_95": [
+              -177.621,
+              511.024
+            ],
+            "faster_or_smaller": 24
+          },
+          "completion_tokens": {
+            "cases": 51,
+            "median_difference": 7,
+            "bootstrap_95": [
+              -11.0,
+              34.0
+            ],
+            "faster_or_smaller": 24
+          }
+        }
+      },
+      "full_transcript": {
+        "attempted": 51,
+        "completed": 51,
+        "audit_passed": 51,
+        "context_truncated": 14,
+        "audit_issues": {
+          "possible_negation_loss": 51
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 51,
+            "p50": 5257,
+            "p95": 5879.5
+          },
+          "ttft_ms": {
+            "n": 51,
+            "p50": 575.436,
+            "p95": 651.806
+          },
+          "inference_e2e_ms": {
+            "n": 51,
+            "p50": 6239.159,
+            "p95": 7541.298
+          },
+          "completion_tokens": {
+            "n": 51,
+            "p50": 353,
+            "p95": 434.5
+          }
+        },
+        "paired_vs_full": {}
+      },
+      "stable_prefix_ledger": {
+        "attempted": 51,
+        "completed": 51,
+        "audit_passed": 49,
+        "context_truncated": 3,
+        "audit_issues": {
+          "possible_negation_loss": 41,
+          "superseded_value_present": 2
+        },
+        "metrics": {
+          "context_tokens": {
+            "n": 51,
+            "p50": 4725,
+            "p95": 5834.5
+          },
+          "ttft_ms": {
+            "n": 51,
+            "p50": 523.788,
+            "p95": 646.162
+          },
+          "inference_e2e_ms": {
+            "n": 51,
+            "p50": 6405.387,
+            "p95": 7610.734
+          },
+          "completion_tokens": {
+            "n": 51,
+            "p50": 366,
+            "p95": 438.0
+          }
+        },
+        "paired_vs_full": {
+          "context_tokens": {
+            "cases": 51,
+            "median_difference": -507,
+            "bootstrap_95": [
+              -531.0,
+              -421.0
+            ],
+            "faster_or_smaller": 50
+          },
+          "ttft_ms": {
+            "cases": 51,
+            "median_difference": -45.499,
+            "bootstrap_95": [
+              -52.173,
+              -41.631
+            ],
+            "faster_or_smaller": 46
+          },
+          "inference_e2e_ms": {
+            "cases": 51,
+            "median_difference": 131.046,
+            "bootstrap_95": [
+              -132.475,
+              348.084
+            ],
+            "faster_or_smaller": 23
+          },
+          "completion_tokens": {
+            "cases": 51,
+            "median_difference": 9,
+            "bootstrap_95": [
+              -6.0,
+              25.0
+            ],
+            "faster_or_smaller": 23
+          }
+        }
+      }
+    }
+  },
+  "untruncated_subset": {
+    "cases_with_all_strategies_completed_untruncated": 37,
+    "by_strategy": {
+      "full_transcript": {
+        "audit_passed": 37,
+        "median_completion_ms": 6171.007,
+        "paired_median_difference_ms": 0.0
+      },
+      "correction_aware_structured": {
+        "audit_passed": 37,
+        "median_completion_ms": 6541.627,
+        "paired_median_difference_ms": 448.942
+      },
+      "stable_prefix_ledger": {
+        "audit_passed": 37,
+        "median_completion_ms": 6361.745,
+        "paired_median_difference_ms": 32.775000000000546
+      }
+    }
+  }
+}

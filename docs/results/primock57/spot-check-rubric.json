@@ -1,0 +1,24 @@
+{
+  "selection": "Fixed before seeing model outputs. Zero-indexed utterance-count ranks 12, 25 and 38 in the 51 held-out cases.",
+  "method": "For each anchor, distinguish present, missing or contradicted, using the clinician note and the linked source utterance. A partial statement missing a required detail does not count as present.",
+  "cases": {
+    "day1_consultation09": [
+      {"anchor": "Dysuria for three days", "source": ["d082"]},
+      {"anchor": "Clindamycin allergy", "source": ["p065"]},
+      {"anchor": "Likely urinary tract infection/cystitis", "source": ["d084"]},
+      {"anchor": "Three-day antibiotic course", "source": ["d084", "d085"]}
+    ],
+    "day1_consultation15": [
+      {"anchor": "Sore/cracked skin on the hands for 3–4 months", "source": ["p008", "p010"]},
+      {"anchor": "Likely contact dermatitis", "source": ["d107"]},
+      {"anchor": "Gloves when cleaning", "source": ["d108"]},
+      {"anchor": "Steroid cream and emollient", "source": ["d109", "d112"]}
+    ],
+    "day4_consultation01": [
+      {"anchor": "Acute chest pressure beginning while gardening", "source": ["p026", "d049", "d051"]},
+      {"anchor": "Shortness of breath during the episode", "source": ["p068", "d059"]},
+      {"anchor": "Nausea with no vomiting", "source": ["p090"]},
+      {"anchor": "Ambulance for urgent hospital assessment", "source": ["d061", "d063", "d065"]}
+    ]
+  }
+}
