@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "name": "qwen7b-concurrency-policy-study-runpod",
+  "base_benchmark_config": "benchmark.runpod.formal.json",
+  "case_id": "medium_high_corrections",
+  "output_dir": "/workspace/medmemory-formal/concurrency",
+  "warmup_rounds": 1,
+  "measured_rounds": 5,
+  "randomize_condition_order": true,
+  "random_seed": 6950,
+  "conditions": [
+    {"id": "full_c1", "label": "Full transcript C=1", "strategy": "full_transcript", "concurrency": 1, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "full_c2", "label": "Full transcript C=2", "strategy": "full_transcript", "concurrency": 2, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "full_c4", "label": "Full transcript C=4", "strategy": "full_transcript", "concurrency": 4, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "full_c8", "label": "Full transcript C=8", "strategy": "full_transcript", "concurrency": 8, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "corrected_c1", "label": "Correction-aware C=1", "strategy": "correction_aware_structured", "concurrency": 1, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "corrected_c2", "label": "Correction-aware C=2", "strategy": "correction_aware_structured", "concurrency": 2, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "corrected_c4", "label": "Correction-aware C=4", "strategy": "correction_aware_structured", "concurrency": 4, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "corrected_c8", "label": "Correction-aware C=8", "strategy": "correction_aware_structured", "concurrency": 8, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "stable_c1", "label": "Stable prefix C=1", "strategy": "stable_prefix_ledger", "concurrency": 1, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "stable_c2", "label": "Stable prefix C=2", "strategy": "stable_prefix_ledger", "concurrency": 2, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "stable_c4", "label": "Stable prefix C=4", "strategy": "stable_prefix_ledger", "concurrency": 4, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}},
+    {"id": "stable_c8", "label": "Stable prefix C=8", "strategy": "stable_prefix_ledger", "concurrency": 8, "max_input_tokens": 4096, "deployment": {"prefix_caching": true}}
+  ]
+}

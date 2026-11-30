@@ -9,6 +9,7 @@ from app.backends.vllm_metrics import (
     parse_prometheus_text,
 )
 from app.domain import ContextPackage
+from app.generation import StructuredOutputError
 
 
 class PrometheusMetricsTests(unittest.TestCase):
@@ -201,6 +202,72 @@ class VLLMNoteGeneratorTests(unittest.TestCase):
         self.assertIsNotNone(metadata["client_timing"]["ttft_ms"])
         self.assertEqual(metadata["server_metrics"]["prefix_cache_hit_rate"], 0.75)
         self.assertEqual(metadata["gpu"]["peak_used_bytes"], 1024)
+        self.assertIn(
+            "Allowed evidence segment IDs: seg_0000",
+            captured_payload["messages"][1]["content"],
+        )
+        self.assertEqual(
+            captured_payload["structured_outputs"]["json"]["properties"][
+                "evidence_map"
+            ]["maxItems"],
+            4,
+        )
+        self.assertEqual(
+            captured_payload["structured_outputs"]["json"]["properties"][
+                "evidence_map"
+            ]["items"]["properties"]["segment_ids"]["items"]["enum"],
+            ["seg_0000"],
+        )
+
+    def test_truncated_json_retains_request_metrics(self):
+        def transport(payload):
+            yield {
+                "choices": [
+                    {
+                        "delta": {"content": '{"subjective":"partial'},
+                        "finish_reason": "length",
+                    }
+                ]
+            }
+            yield {
+                "choices": [],
+                "usage": {
+                    "prompt_tokens": 30,
+                    "completion_tokens": 16,
+                    "total_tokens": 46,
+                },
+            }
+
+        generator = VLLMNoteGenerator(
+            base_url="http://vllm.test/v1",
+            model="test-model",
+            transport=transport,
+            metrics_client=_FakeMetricsClient(),
+            enable_gpu_sampling=True,
+            gpu_sampler_factory=_FakeSampler,
+        )
+        context = ContextPackage(
+            session_id="session",
+            strategy="full_transcript",
+            task="generate_soap_note",
+            context_text="[segment_id=seg_0000] Patient: cough",
+            evidence_segments=["seg_0000"],
+            token_accounting={"max_output_tokens": 16},
+        )
+
+        with self.assertRaises(StructuredOutputError) as caught:
+            generator.generate(context)
+
+        metadata = generator.run_metadata()
+        self.assertEqual(caught.exception.failure_class, "output_truncated")
+        self.assertEqual(metadata["finish_reason"], "length")
+        self.assertEqual(metadata["usage"]["completion_tokens"], 16)
+        self.assertIsNotNone(metadata["client_timing"]["ttft_ms"])
+        self.assertEqual(metadata["gpu"]["peak_used_bytes"], 1024)
+        self.assertFalse(metadata["structured_output"]["json_valid"])
+        self.assertEqual(
+            metadata["structured_output"]["failure_class"], "output_truncated"
+        )
 
 
 if __name__ == "__main__":

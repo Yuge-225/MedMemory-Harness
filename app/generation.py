@@ -53,12 +53,15 @@ CLINICAL_NOTE_SCHEMA = {
         "plan": {"type": "string"},
         "evidence_map": {
             "type": "array",
+            "maxItems": 4,
             "items": {
                 "type": "object",
                 "properties": {
                     "claim": {"type": "string"},
                     "segment_ids": {
                         "type": "array",
+                        "minItems": 1,
+                        "maxItems": 2,
                         "items": {"type": "string"},
                     },
                 },
@@ -70,6 +73,22 @@ CLINICAL_NOTE_SCHEMA = {
     "required": ["subjective", "objective", "assessment", "plan", "evidence_map"],
     "additionalProperties": False,
 }
+
+
+class StructuredOutputError(RuntimeError):
+    """A measured model request completed but did not yield valid structured output."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        failure_class: str,
+        generation_metadata: dict[str, Any],
+    ):
+        super().__init__(message)
+        self.failure_class = failure_class
+        self.generation_metadata = generation_metadata
+        self.metrics: dict[str, Any] = {}
 
 
 class OpenAINoteGenerator(NoteGenerator):

@@ -14,6 +14,43 @@ from .storage import SessionStore
 from .harness.trace import TraceRecorder
 
 
+def metrics_from_generator_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
+    client_timing = dict(metadata.get("client_timing") or {})
+    server_metrics = dict(metadata.get("server_metrics") or {})
+    gpu_metrics = dict(metadata.get("gpu") or {})
+    structured_output = dict(metadata.get("structured_output") or {})
+    return {
+        "ttft_ms": client_timing.get("ttft_ms"),
+        "inference_e2e_ms": client_timing.get("e2e_ms"),
+        "estimated_time_per_output_token_ms": client_timing.get(
+            "estimated_time_per_output_token_ms"
+        ),
+        "server_metrics_scope": server_metrics.get("scope"),
+        "server_prefill_seconds": server_metrics.get("prefill_seconds_sum"),
+        "server_decode_seconds": server_metrics.get("decode_seconds_sum"),
+        "server_queue_seconds": server_metrics.get("queue_seconds_sum"),
+        "kv_cache_usage_after": server_metrics.get("kv_cache_usage_after"),
+        "prefix_cache_hit_rate": server_metrics.get("prefix_cache_hit_rate"),
+        "gpu_peak_used_bytes": gpu_metrics.get("peak_used_bytes"),
+        "gpu_samples": gpu_metrics.get("samples"),
+        "gpu_peak_utilization_percent": gpu_metrics.get(
+            "peak_gpu_utilization_percent"
+        ),
+        "gpu_mean_utilization_percent": gpu_metrics.get(
+            "mean_gpu_utilization_percent"
+        ),
+        "gpu_peak_power_draw_watts": gpu_metrics.get("peak_power_draw_watts"),
+        "gpu_peak_temperature_celsius": gpu_metrics.get(
+            "peak_temperature_celsius"
+        ),
+        "finish_reason": metadata.get("finish_reason"),
+        "completion_tokens": (metadata.get("usage") or {}).get("completion_tokens"),
+        "output_characters": structured_output.get("output_characters"),
+        "structured_output_valid": structured_output.get("json_valid"),
+        "generation_failure_class": structured_output.get("failure_class"),
+    }
+
+
 class PipelineRunner:
     def __init__(self, store: SessionStore, note_generator: NoteGenerator):
         self.store = store
@@ -100,9 +137,7 @@ class PipelineRunner:
                 note = self.note_generator.generate(context)
             completed = time.perf_counter()
             generator_metadata = self.note_generator.run_metadata()
-            client_timing = dict(generator_metadata.get("client_timing") or {})
-            server_metrics = dict(generator_metadata.get("server_metrics") or {})
-            gpu_metrics = dict(generator_metadata.get("gpu") or {})
+            generation_metrics = metrics_from_generator_metadata(generator_metadata)
             memory_snapshot = strategy.snapshot()
             audit = None
             if evidence_auditor is not None:
@@ -154,31 +189,7 @@ class PipelineRunner:
                     "claim_coverage": audit.metrics["claim_coverage"] if audit else None,
                     "audit_error_count": audit.metrics["error_count"] if audit else None,
                     "audit_warning_count": audit.metrics["warning_count"] if audit else None,
-                    "ttft_ms": client_timing.get("ttft_ms"),
-                    "inference_e2e_ms": client_timing.get("e2e_ms"),
-                    "estimated_time_per_output_token_ms": client_timing.get(
-                        "estimated_time_per_output_token_ms"
-                    ),
-                    "server_metrics_scope": server_metrics.get("scope"),
-                    "server_prefill_seconds": server_metrics.get("prefill_seconds_sum"),
-                    "server_decode_seconds": server_metrics.get("decode_seconds_sum"),
-                    "server_queue_seconds": server_metrics.get("queue_seconds_sum"),
-                    "kv_cache_usage_after": server_metrics.get("kv_cache_usage_after"),
-                    "prefix_cache_hit_rate": server_metrics.get("prefix_cache_hit_rate"),
-                    "gpu_peak_used_bytes": gpu_metrics.get("peak_used_bytes"),
-                    "gpu_samples": gpu_metrics.get("samples"),
-                    "gpu_peak_utilization_percent": gpu_metrics.get(
-                        "peak_gpu_utilization_percent"
-                    ),
-                    "gpu_mean_utilization_percent": gpu_metrics.get(
-                        "mean_gpu_utilization_percent"
-                    ),
-                    "gpu_peak_power_draw_watts": gpu_metrics.get(
-                        "peak_power_draw_watts"
-                    ),
-                    "gpu_peak_temperature_celsius": gpu_metrics.get(
-                        "peak_temperature_celsius"
-                    ),
+                    **generation_metrics,
                     "memory_build_ms": round((memory_completed - started) * 1000, 3),
                     "note_generation_ms": round((completed - memory_completed) * 1000, 3),
                     "total_ms": round((completed - started) * 1000, 3),

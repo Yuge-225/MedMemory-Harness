@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "name": "qwen7b-runpod-preflight",
+  "base_benchmark_config": "benchmark.runpod.formal.json",
+  "output_dir": "/workspace/medmemory-formal/preflight",
+  "warmup_repetitions": 0,
+  "measured_repetitions": 1,
+  "randomize_condition_order": false,
+  "random_seed": 6950,
+  "conditions": [
+    {
+      "id": "formal_budget_preflight",
+      "label": "All cases and policies at formal 7,168/384 budget",
+      "deployment": {"prefix_caching": true, "purpose": "parse-and-quality-gate"},
+      "overrides": {
+        "context_budget": {
+          "max_input_tokens": 7168,
+          "max_output_tokens": 384,
+          "reserved_instruction_tokens": 256,
+          "overflow_policy": "drop_oldest"
+        }
+      }
+    }
+  ]
+}

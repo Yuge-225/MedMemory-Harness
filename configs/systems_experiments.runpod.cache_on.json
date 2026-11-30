@@ -1,0 +1,30 @@
+{
+  "schema_version": "1",
+  "name": "qwen7b-context-cache-study-runpod",
+  "base_benchmark_config": "benchmark.runpod.formal.json",
+  "output_dir": "/workspace/medmemory-formal/systems-cache-on",
+  "warmup_repetitions": 1,
+  "measured_repetitions": 5,
+  "randomize_condition_order": true,
+  "random_seed": 6950,
+  "conditions": [
+    {
+      "id": "short_cache_on",
+      "label": "Short context, prefix cache on",
+      "deployment": {"prefix_caching": true},
+      "overrides": {"context_budget": {"max_input_tokens": 1024, "max_output_tokens": 384, "reserved_instruction_tokens": 256, "overflow_policy": "drop_oldest"}}
+    },
+    {
+      "id": "medium_cache_on",
+      "label": "Medium context, prefix cache on",
+      "deployment": {"prefix_caching": true},
+      "overrides": {"context_budget": {"max_input_tokens": 4096, "max_output_tokens": 384, "reserved_instruction_tokens": 256, "overflow_policy": "drop_oldest"}}
+    },
+    {
+      "id": "long_cache_on",
+      "label": "Long context, prefix cache on",
+      "deployment": {"prefix_caching": true},
+      "overrides": {"context_budget": {"max_input_tokens": 7168, "max_output_tokens": 384, "reserved_instruction_tokens": 256, "overflow_policy": "drop_oldest"}}
+    }
+  ]
+}

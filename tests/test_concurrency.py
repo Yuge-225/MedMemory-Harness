@@ -9,6 +9,35 @@ from app.experiments import ConcurrentLoadRunner, ConcurrencyPlan
 
 
 class ConcurrencyExperimentTests(unittest.TestCase):
+    def test_failed_request_preserves_attached_metrics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            plan = self._plan(root)
+
+            def execute(request):
+                error = RuntimeError("invalid structured output")
+                error.metrics = {
+                    "ttft_ms": 12.0,
+                    "generation_failure_class": "output_truncated",
+                }
+                error.generation_metadata = {"finish_reason": "length"}
+                raise error
+
+            manifest = ConcurrentLoadRunner(plan, execute).run()
+            rows = [
+                json.loads(line)
+                for line in Path(manifest["requests_file"]).read_text().splitlines()
+            ]
+
+            self.assertTrue(all(row["status"] == "failed" for row in rows))
+            self.assertTrue(all(row["metrics"]["ttft_ms"] == 12.0 for row in rows))
+            self.assertTrue(
+                all(
+                    row["generation_metadata"]["finish_reason"] == "length"
+                    for row in rows
+                )
+            )
+
     def _plan(self, root: Path) -> ConcurrencyPlan:
         base = root / "base.json"
         base.write_text("{}", encoding="utf-8")

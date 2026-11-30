@@ -13,7 +13,7 @@ from ..domain import CanonicalTranscript
 from ..evaluation import EvidenceAuditor, GuardrailConfig
 from ..generation import NoteGenerator
 from ..memory import build_memory_strategy
-from ..pipeline import PipelineRunner
+from ..pipeline import PipelineRunner, metrics_from_generator_metadata
 from ..storage import SessionStore
 from .manifest import (
     canonical_json_hash,
@@ -276,6 +276,7 @@ class BenchmarkRunner:
                                 else:
                                     manifest["completed_runs"] += 1
                             except Exception as exc:
+                                generation_metadata = self.note_generator.run_metadata()
                                 trace_path = traces_dir / f"failed_{trace.trace_id}.json"
                                 write_json_atomic(trace_path, trace.to_dict())
                                 summary = {
@@ -285,9 +286,16 @@ class BenchmarkRunner:
                                     "case_id": case.case_id,
                                     "strategy": strategy,
                                     "repetition": repetition,
+                                    "metrics": metrics_from_generator_metadata(
+                                        generation_metadata
+                                    ),
+                                    "generation_metadata": generation_metadata,
                                     "error": {
                                         "type": type(exc).__name__,
                                         "message": str(exc),
+                                        "failure_class": getattr(
+                                            exc, "failure_class", None
+                                        ),
                                     },
                                 }
                                 manifest["failed_runs"] += 1

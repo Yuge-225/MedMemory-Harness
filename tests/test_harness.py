@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.generation import DeterministicNoteGenerator
+from app.generation import DeterministicNoteGenerator, StructuredOutputError
 from app.harness import TraceRecorder
 from app.harness.benchmark import BenchmarkConfig, BenchmarkRunner
 from app.harness.replay import ReplayConfig, TranscriptReplayer
@@ -43,6 +43,68 @@ class TraceRecorderTests(unittest.TestCase):
 
 
 class BenchmarkRunnerTests(unittest.TestCase):
+    def test_failed_generation_preserves_measured_metadata(self):
+        class FailingGenerator(DeterministicNoteGenerator):
+            def generate(self, context):
+                self.metadata = {
+                    "finish_reason": "length",
+                    "usage": {"completion_tokens": 32},
+                    "client_timing": {"ttft_ms": 11.0, "e2e_ms": 41.0},
+                    "gpu": {"peak_used_bytes": 2048, "samples": 3},
+                    "structured_output": {
+                        "output_characters": 120,
+                        "json_valid": False,
+                        "failure_class": "output_truncated",
+                    },
+                }
+                raise StructuredOutputError(
+                    "truncated",
+                    failure_class="output_truncated",
+                    generation_metadata=self.metadata,
+                )
+
+            def run_metadata(self):
+                return dict(getattr(self, "metadata", {}))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "transcript.json").write_text(
+                json.dumps(TRANSCRIPT), encoding="utf-8"
+            )
+            config = BenchmarkConfig.from_dict(
+                {
+                    "name": "failing benchmark",
+                    "dataset": {
+                        "cases": [
+                            {"id": "case-1", "transcript": "transcript.json"}
+                        ]
+                    },
+                    "strategies": ["full_transcript"],
+                    "tokenizer": {"kind": "regex"},
+                    "context_budget": {
+                        "max_input_tokens": 128,
+                        "max_output_tokens": 32,
+                        "reserved_instruction_tokens": 16,
+                        "overflow_policy": "drop_oldest",
+                    },
+                    "output_dir": "results",
+                },
+                base_dir=root,
+            )
+
+            manifest = BenchmarkRunner(
+                SessionStore(root / "data"), FailingGenerator()
+            ).run(config)
+            row = json.loads(
+                Path(manifest["runs_file"]).read_text(encoding="utf-8").strip()
+            )
+
+            self.assertEqual(manifest["failed_runs"], 1)
+            self.assertEqual(row["error"]["failure_class"], "output_truncated")
+            self.assertEqual(row["metrics"]["ttft_ms"], 11.0)
+            self.assertEqual(row["metrics"]["gpu_peak_used_bytes"], 2048)
+            self.assertEqual(row["metrics"]["completion_tokens"], 32)
+
     def test_batch_runner_writes_manifest_summaries_and_traces(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

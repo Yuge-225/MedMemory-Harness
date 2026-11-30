@@ -4,10 +4,11 @@ import json
 import time
 import urllib.request
 from collections.abc import Callable, Iterator
+from copy import deepcopy
 from typing import Any
 
 from ..domain import ClinicalNote, ContextPackage
-from ..generation import CLINICAL_NOTE_SCHEMA, NoteGenerator
+from ..generation import CLINICAL_NOTE_SCHEMA, NoteGenerator, StructuredOutputError
 from .gpu import GPUMemorySampler, RemoteGPUTelemetrySampler
 from .vllm_metrics import VLLMMetricsClient
 
@@ -74,11 +75,24 @@ class VLLMNoteGenerator(NoteGenerator):
         self._last_metadata: dict[str, Any] = {}
 
     def generate(self, context: ContextPackage) -> ClinicalNote:
+        self._last_metadata = {}
+        unique_evidence_ids = list(dict.fromkeys(context.evidence_segments))
+        if not unique_evidence_ids:
+            raise ValueError("vLLM structured generation requires evidence segment IDs")
+        allowed_ids = ", ".join(unique_evidence_ids)
+        request_schema = deepcopy(CLINICAL_NOTE_SCHEMA)
+        request_schema["properties"]["evidence_map"]["items"]["properties"][
+            "segment_ids"
+        ]["items"]["enum"] = unique_evidence_ids
         instructions = (
             "Generate a draft SOAP clinical note for a research prototype. "
             "Use only supplied context. Preserve uncertainty, negation, corrections, "
             "and SUPERSEDES relationships. Do not repeat superseded values as active facts. "
-            "Every evidence claim must cite only segment IDs present in the context."
+            "Keep each SOAP section concise: include only clinically material facts and use "
+            "no more than four short sentences total. Return at most four evidence_map items, "
+            "with at most two segment IDs per item. Every evidence claim must cite canonical "
+            "segment IDs from the allowed list, copied exactly. Never use timestamps, fact "
+            "IDs, ranges, or invented identifiers as segment IDs."
         )
         payload: dict[str, Any] = {
             "model": self.model,
@@ -89,6 +103,7 @@ class VLLMNoteGenerator(NoteGenerator):
                     "content": (
                         f"Task: {context.task}\n"
                         f"Context policy: {context.strategy}\n"
+                        f"Allowed evidence segment IDs: {allowed_ids}\n"
                         f"Context:\n{context.context_text}"
                     ),
                 },
@@ -96,7 +111,7 @@ class VLLMNoteGenerator(NoteGenerator):
             "stream": True,
             "stream_options": {"include_usage": True},
             "temperature": 0,
-            "structured_outputs": {"json": CLINICAL_NOTE_SCHEMA},
+            "structured_outputs": {"json": request_schema},
         }
         max_output_tokens = context.token_accounting.get("max_output_tokens")
         if max_output_tokens is not None:
@@ -149,10 +164,6 @@ class VLLMNoteGenerator(NoteGenerator):
         if output_text.endswith("```"):
             output_text = output_text[:-3]
         output_text = output_text.strip()
-        if not output_text:
-            raise RuntimeError("The vLLM server returned no streamed content")
-        value = json.loads(output_text)
-
         ttft_ms = (
             (first_content_ns - request_started_ns) / 1_000_000
             if first_content_ns is not None
@@ -173,6 +184,7 @@ class VLLMNoteGenerator(NoteGenerator):
             "model": self.model,
             "base_url": self.base_url,
             "finish_reason": finish_reason,
+            "max_output_tokens": max_output_tokens,
             "usage": usage,
             "client_timing": {
                 "ttft_ms": round(ttft_ms, 3) if ttft_ms is not None else None,
@@ -202,7 +214,30 @@ class VLLMNoteGenerator(NoteGenerator):
                 error for error in (before_error, after_error) if error is not None
             ],
             "gpu": active_sampler.result(),
+            "structured_output": {
+                "output_characters": len(output_text),
+                "json_valid": False,
+                "failure_class": None,
+            },
         }
+        if not output_text:
+            self._raise_structured_output_error(
+                "The vLLM server returned no streamed content",
+                "empty_output",
+            )
+        if finish_reason == "length":
+            self._raise_structured_output_error(
+                "The vLLM response reached max_output_tokens before completing JSON",
+                "output_truncated",
+            )
+        try:
+            value = json.loads(output_text)
+        except json.JSONDecodeError as exc:
+            self._raise_structured_output_error(
+                f"The vLLM response was not valid JSON: {exc}",
+                "invalid_structured_output",
+            )
+        self._last_metadata["structured_output"]["json_valid"] = True
         return ClinicalNote(
             subjective=str(value["subjective"]),
             objective=str(value["objective"]),
@@ -213,6 +248,16 @@ class VLLMNoteGenerator(NoteGenerator):
 
     def run_metadata(self) -> dict[str, Any]:
         return dict(self._last_metadata)
+
+    def _raise_structured_output_error(
+        self, message: str, failure_class: str
+    ) -> None:
+        self._last_metadata["structured_output"]["failure_class"] = failure_class
+        raise StructuredOutputError(
+            message,
+            failure_class=failure_class,
+            generation_metadata=self.run_metadata(),
+        )
 
     def _http_stream(self, payload: dict[str, Any]) -> Iterator[dict[str, Any]]:
         body = json.dumps(payload).encode("utf-8")

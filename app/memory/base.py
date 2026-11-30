@@ -42,4 +42,7 @@ class MemoryStrategy(ABC):
 
 def render_segment(segment: TranscriptSegment) -> str:
     role = segment.speaker_role if segment.speaker_role != "unknown" else segment.speaker_id
-    return f"[{segment.start:07.2f}-{segment.end:07.2f}] {role}: {segment.text}"
+    return (
+        f"[segment_id={segment.segment_id} time={segment.start:07.2f}-{segment.end:07.2f}] "
+        f"{role}: {segment.text}"
+    )

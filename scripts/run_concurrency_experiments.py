@@ -137,7 +137,28 @@ def main() -> int:
             request.condition.condition_id
         ]
         generator = build_generator(request_config)
-        note = generator.generate(context)
+        try:
+            note = generator.generate(context)
+        except Exception as exc:
+            metadata = generator.run_metadata()
+            exc.metrics = {
+                "context_tokens": context.token_accounting.get("used_context_tokens"),
+                "context_truncated": context.token_accounting.get("truncated", False),
+                "prefix_reuse_ratio": stability["mean_prefix_reuse_ratio"],
+                "new_prefill_tokens_estimate": stability[
+                    "total_new_prefill_tokens"
+                ],
+                **_flatten_metadata(metadata),
+                "finish_reason": metadata.get("finish_reason"),
+                "completion_tokens": (metadata.get("usage") or {}).get(
+                    "completion_tokens"
+                ),
+                "generation_failure_class": (
+                    metadata.get("structured_output") or {}
+                ).get("failure_class"),
+            }
+            exc.generation_metadata = metadata
+            raise
         audit = (
             auditor.audit(transcript, context, note, memory_snapshot)
             if auditor is not None

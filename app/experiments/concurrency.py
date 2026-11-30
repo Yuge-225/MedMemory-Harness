@@ -220,7 +220,12 @@ class ConcurrentLoadRunner:
                 status = "completed"
                 error = None
             except Exception as exc:
-                result = {}
+                result = {
+                    "metrics": dict(getattr(exc, "metrics", {})),
+                    "generation_metadata": dict(
+                        getattr(exc, "generation_metadata", {})
+                    ),
+                }
                 status = "failed"
                 error = {"type": type(exc).__name__, "message": str(exc)}
             completed = time.perf_counter()
@@ -241,6 +246,7 @@ class ConcurrentLoadRunner:
                 "client_elapsed_ms": round((completed - started) * 1000, 3),
                 "metrics": dict(result.get("metrics", {})),
                 "audit": result.get("audit"),
+                "generation_metadata": result.get("generation_metadata"),
                 "error": error,
             }
 

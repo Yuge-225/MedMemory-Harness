@@ -1,6 +1,7 @@
 import unittest
 
 from app.domain import TranscriptSegment
+from app.memory.base import render_segment
 from app.memory.strategies import (
     AppendOnlyStructuredMemory,
     FullTranscriptMemory,
@@ -20,6 +21,12 @@ def segment(index: int) -> TranscriptSegment:
 
 
 class MemoryStrategyTests(unittest.TestCase):
+    def test_rendered_segment_exposes_canonical_id(self):
+        rendered = render_segment(segment(0))
+
+        self.assertIn("segment_id=seg_0000", rendered)
+        self.assertIn("time=", rendered)
+
     def test_full_transcript_keeps_every_segment(self):
         memory = FullTranscriptMemory()
         memory.initialize("session_test")
