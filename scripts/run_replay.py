@@ -59,6 +59,8 @@ def build_llm(args: argparse.Namespace):
         reasoning_effort=args.reasoning_effort or None,
         temperature=args.temperature,
         timeout_seconds=args.timeout,
+        reasoning_via=args.reasoning_via,
+        structured_output=not args.no_schema,
     )
 
 
@@ -72,6 +74,10 @@ def main() -> int:
     parser.add_argument("--model", default="openai/gpt-oss-20b")
     parser.add_argument("--api-key-env", default="MEDMEMORY_VLLM_API_KEY")
     parser.add_argument("--reasoning-effort", default="low")
+    parser.add_argument("--reasoning-via", choices=["param", "system"], default="param",
+                        help="send reasoning effort as a request field or a system-prompt line")
+    parser.add_argument("--no-schema", action="store_true",
+                        help="do not send response_format; rely on the prompt and JSON parsing")
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--max-tokens", type=int, default=2048)
@@ -100,6 +106,8 @@ def main() -> int:
         "model": args.model if args.llm == "openai" else None,
         "base_url": args.base_url if args.llm == "openai" else None,
         "reasoning_effort": args.reasoning_effort if args.llm == "openai" else None,
+        "reasoning_via": args.reasoning_via if args.llm == "openai" else None,
+        "structured_output": (not args.no_schema) if args.llm == "openai" else None,
         "temperature": args.temperature,
         "max_tokens": args.max_tokens,
         "trigger": trigger.to_dict(),

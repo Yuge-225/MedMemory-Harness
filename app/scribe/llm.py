@@ -81,6 +81,15 @@ def strip_code_fences(text: str) -> str:
 StreamTransport = Callable[[dict[str, Any]], Iterator[dict[str, Any]]]
 
 
+def _with_reasoning_line(messages: list[dict[str, Any]], effort: str) -> list[dict[str, Any]]:
+    line = f"Reasoning: {effort}"
+    if messages and messages[0].get("role") == "system":
+        first = dict(messages[0])
+        first["content"] = f"{line}\n\n{first.get('content', '')}"
+        return [first, *messages[1:]]
+    return [{"role": "system", "content": line}, *messages]
+
+
 class OpenAICompatibleClient:
     name = "openai-compatible"
 
@@ -93,8 +102,22 @@ class OpenAICompatibleClient:
         reasoning_effort: str | None = "low",
         temperature: float | None = 0.0,
         timeout_seconds: float = 120.0,
+        reasoning_via: str = "param",
+        structured_output: bool = True,
         transport: StreamTransport | None = None,
     ) -> None:
+        """
+        reasoning_via: "param" sends ``reasoning_effort`` in the request body;
+            "system" prepends "Reasoning: <effort>" to the system message, which
+            is how the gpt-oss model card selects the level. M0 checks which
+            one the server honours.
+        structured_output: False drops ``response_format`` and relies on the
+            prompt plus JSON parsing, a fallback if guided decoding fails.
+        """
+        if reasoning_via not in ("param", "system"):
+            raise ValueError("reasoning_via must be 'param' or 'system'")
+        self.reasoning_via = reasoning_via
+        self.structured_output = structured_output
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
@@ -104,19 +127,22 @@ class OpenAICompatibleClient:
         self._transport = transport or self._http_stream
 
     def build_payload(self, request: LLMRequest) -> dict[str, Any]:
+        messages = request.messages
+        if self.reasoning_effort and self.reasoning_via == "system":
+            messages = _with_reasoning_line(messages, self.reasoning_effort)
         payload: dict[str, Any] = {
             "model": self.model,
-            "messages": request.messages,
+            "messages": messages,
             "stream": True,
             "stream_options": {"include_usage": True},
         }
         if self.temperature is not None:
             payload["temperature"] = self.temperature
-        if self.reasoning_effort:
+        if self.reasoning_effort and self.reasoning_via == "param":
             payload["reasoning_effort"] = self.reasoning_effort
         if request.max_tokens is not None:
             payload["max_tokens"] = request.max_tokens
-        if request.json_schema is not None:
+        if request.json_schema is not None and self.structured_output:
             payload["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {

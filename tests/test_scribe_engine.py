@@ -158,6 +158,18 @@ class OpenAIClientTests(unittest.TestCase):
         self.assertEqual(sent[0]["reasoning_effort"], "low")
         self.assertEqual(sent[0]["response_format"]["type"], "json_schema")
 
+    def test_reasoning_via_system_and_schema_fallback(self):
+        sent = []
+        client = OpenAICompatibleClient(
+            base_url="http://x/v1", model="m", reasoning_via="system", structured_output=False,
+            transport=lambda payload: (sent.append(payload), iter([]))[1])
+        client.complete(LLMRequest(purpose="p", json_schema={"type": "object"}, messages=[
+            {"role": "system", "content": "Rules."}, {"role": "user", "content": "hi"}]))
+        payload = sent[0]
+        self.assertNotIn("reasoning_effort", payload)
+        self.assertNotIn("response_format", payload)
+        self.assertEqual(payload["messages"][0]["content"], "Reasoning: low\n\nRules.")
+
     def test_tool_call_deltas_are_assembled(self):
         events = [
             {"choices": [{"delta": {"tool_calls": [
