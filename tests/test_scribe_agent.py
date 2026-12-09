@@ -130,3 +130,27 @@ class S3AgentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class S3NoteToolTests(unittest.TestCase):
+    def test_append_keeps_existing_sentences_and_rewrite_replaces(self):
+        steps = [
+            # Update 1: append twice to the same section.
+            {"tool_calls": [
+                call("note_append", section="subjective",
+                     sentences=sentences(("Dysuria for 3 days.", ["p1"]))),
+                call("note_append", section="subjective",
+                     sentences=sentences(("Allergic to clindamycin.", ["p2"]))),
+                call("done")]},
+            # Update 2: a rewrite replaces the whole section.
+            {"tool_calls": [
+                call("note_rewrite_section", section="subjective",
+                     sentences=sentences(("Dysuria for 1 week.", ["p3"]))),
+                call("done")]},
+        ]
+        result, _ = run(steps)
+        first, second = result["draft_versions"]
+        self.assertEqual([s["text"] for s in first["note"]["subjective"]],
+                         ["Dysuria for 3 days.", "Allergic to clindamycin."])
+        self.assertEqual(result["ticks"][0]["details"]["tool_trace"][1]["result"]["section_sentences"], 2)
+        self.assertEqual([s["text"] for s in second["note"]["subjective"]], ["Dysuria for 1 week."])

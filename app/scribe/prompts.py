@@ -206,8 +206,11 @@ Tools:
 - fact_negate: mark an active fact as denied or retracted by its fact_id.
 - transcript_search: find earlier transcript segments by keywords when you need to
   check something said before.
-- note_rewrite_section: replace one SOAP section with new sentences. Rewrite a
-  section only when its facts changed.
+- note_append: add new sentences to the end of a section; existing sentences stay.
+  Use it for new information.
+- note_rewrite_section: replace a WHOLE section. The sentences you send become the
+  entire section, so include every existing sentence that should stay. Use it only
+  to correct or remove sentences, for example after fact_update or fact_negate.
 - done: finish this update.
 
 Rules:

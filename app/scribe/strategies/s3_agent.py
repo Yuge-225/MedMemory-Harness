@@ -63,10 +63,16 @@ TOOLS = [
     _tool("transcript_search", "Search earlier transcript segments by keywords.", {
         "query": {"type": "string"},
     }, ["query"]),
-    _tool("note_rewrite_section", "Replace one SOAP section with new sentences.", {
+    _tool("note_append", "Add sentences to the end of one SOAP section. Existing sentences stay.", {
         "section": {"type": "string", "enum": list(SECTIONS)},
         "sentences": {"type": "array", "items": SENTENCE_SCHEMA},
     }, ["section", "sentences"]),
+    _tool("note_rewrite_section",
+          "Replace the WHOLE section. The sentences you send become the entire section: "
+          "include every existing sentence that should stay. Sentences you leave out are deleted.", {
+              "section": {"type": "string", "enum": list(SECTIONS)},
+              "sentences": {"type": "array", "items": SENTENCE_SCHEMA},
+          }, ["section", "sentences"]),
     _tool("done", "Finish this update.", {}, []),
 ]
 
@@ -202,7 +208,7 @@ class S3SelfEditingAgent(ScribeStrategy):
                 f"[{s.segment_id}] {s.speaker_role}: {s.text}" for s in hits
             ]}, draft
 
-        if call.name == "note_rewrite_section":
+        if call.name in ("note_append", "note_rewrite_section"):
             section = args.get("section")
             if section not in SECTIONS:
                 return error(f"unknown section {section!r}")
@@ -215,7 +221,11 @@ class S3SelfEditingAgent(ScribeStrategy):
                 return error(str(exc))
             unknown = sorted({c for s in sentences for c in s.citations
                               if not tick.log.contains(c)})
-            reply: dict[str, Any] = {"status": "ok", "sentences": len(sentences)}
+            if call.name == "note_append":
+                sentences = list(draft.sections.get(section, [])) + sentences
+            # Report the resulting section size so the agent sees what it kept.
+            reply: dict[str, Any] = {"status": "ok", "section": section,
+                                     "section_sentences": len(sentences)}
             if unknown:
                 # Applied anyway; the warning lets the agent fix it in a later step.
                 stats["tool_errors"] += 1

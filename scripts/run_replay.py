@@ -130,9 +130,13 @@ def main() -> int:
         "status": "running",
     }
     if args.resume and (out_dir / "manifest.json").exists():
+        # Keep the original manifest and log each resume with its own commit,
+        # so visits replayed later under different code stay traceable.
         previous = json.loads((out_dir / "manifest.json").read_text())
-        manifest["started_at"] = previous.get("started_at", manifest["started_at"])
-        manifest["resumed_at"] = datetime.now(timezone.utc).isoformat()
+        resumes = previous.get("resumes", [])
+        resumes.append({key: manifest[key] for key in ("started_at", "git_commit", "strategies",
+                                                       "workers", "max_tokens")})
+        manifest = {**previous, "resumes": resumes, "status": "running"}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     jobs = [

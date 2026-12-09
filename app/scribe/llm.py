@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass, field
@@ -101,8 +102,9 @@ def strip_harmony_tokens(messages: list[dict[str, Any]]) -> list[dict[str, Any]]
             for call in message["tool_calls"]:
                 call = dict(call)
                 function = dict(call.get("function", {}))
-                if isinstance(function.get("arguments"), str):
-                    function["arguments"] = HARMONY_TOKEN.sub("", function["arguments"])
+                for key in ("name", "arguments"):  # the model can leak tokens into either
+                    if isinstance(function.get(key), str):
+                        function[key] = HARMONY_TOKEN.sub("", function[key])
                 call["function"] = function
                 calls.append(call)
             message["tool_calls"] = calls
@@ -263,7 +265,13 @@ class OpenAICompatibleClient:
             headers=headers,
             method="POST",
         )
-        with urllib.request.urlopen(http_request, timeout=self.timeout_seconds) as response:
+        try:
+            response = urllib.request.urlopen(http_request, timeout=self.timeout_seconds)
+        except urllib.error.HTTPError as exc:
+            # Keep the server's explanation (vLLM returns a JSON error body).
+            body = exc.read().decode("utf-8", errors="replace")[:500]
+            raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason}: {body}") from exc
+        with response:
             for raw_line in response:
                 line = raw_line.decode("utf-8", errors="replace").strip()
                 if not line.startswith("data:"):
