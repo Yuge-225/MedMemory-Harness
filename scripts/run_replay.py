@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Replay canonical transcripts through the scribe engine.
+
+Offline (no GPU, deterministic fake model):
+    python3 scripts/run_replay.py --llm fake --strategies s0_post,s0_full \
+        examples/synthetic_stress_transcript.json
+
+Against a vLLM server running gpt-oss-20b:
+    export MEDMEMORY_VLLM_API_KEY=...
+    python3 scripts/run_replay.py --llm openai --base-url http://HOST:8000/v1 \
+        --model openai/gpt-oss-20b --strategies s0_post,s0_full transcripts/*.json
+
+Each run writes results/scribe/<run_id>/ with manifest.json, summary.jsonl
+and one JSON per (case, strategy) under visits/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from app.domain import CanonicalTranscript  # noqa: E402
+from app.scribe import ScribeEngine, TriggerConfig  # noqa: E402
+from app.scribe.llm import FakeLLM, OpenAICompatibleClient  # noqa: E402
+from app.scribe.strategies import STRATEGIES, build_strategy  # noqa: E402
+
+
+def load_transcript(path: Path) -> CanonicalTranscript:
+    value = json.loads(path.read_text())
+    value.setdefault("session_id", path.stem)
+    return CanonicalTranscript.from_dict(value)
+
+
+def git_commit() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def build_llm(args: argparse.Namespace):
+    if args.llm == "fake":
+        return FakeLLM()
+    return OpenAICompatibleClient(
+        base_url=args.base_url,
+        model=args.model,
+        api_key=os.environ.get(args.api_key_env, "EMPTY"),
+        reasoning_effort=args.reasoning_effort or None,
+        temperature=args.temperature,
+        timeout_seconds=args.timeout,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("transcripts", nargs="+", type=Path)
+    parser.add_argument("--strategies", default="s0_post,s0_full",
+                        help=f"comma-separated, from: {', '.join(sorted(STRATEGIES))}")
+    parser.add_argument("--llm", choices=["fake", "openai"], default="fake")
+    parser.add_argument("--base-url", default="http://localhost:8000/v1")
+    parser.add_argument("--model", default="openai/gpt-oss-20b")
+    parser.add_argument("--api-key-env", default="MEDMEMORY_VLLM_API_KEY")
+    parser.add_argument("--reasoning-effort", default="low")
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--pause-seconds", type=float, default=2.0)
+    parser.add_argument("--min-new-segments", type=int, default=3)
+    parser.add_argument("--max-interval-seconds", type=float, default=30.0)
+    parser.add_argument("--output-root", type=Path, default=ROOT / "results" / "scribe")
+    args = parser.parse_args()
+
+    strategy_names = [name.strip() for name in args.strategies.split(",") if name.strip()]
+    for name in strategy_names:
+        if name not in STRATEGIES:
+            parser.error(f"unknown strategy {name}")
+    trigger = TriggerConfig(args.pause_seconds, args.min_new_segments, args.max_interval_seconds)
+    llm = build_llm(args)
+
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out_dir = args.output_root / run_id
+    (out_dir / "visits").mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "run_id": run_id,
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "git_commit": git_commit(),
+        "python": platform.python_version(),
+        "llm": args.llm,
+        "model": args.model if args.llm == "openai" else None,
+        "base_url": args.base_url if args.llm == "openai" else None,
+        "reasoning_effort": args.reasoning_effort if args.llm == "openai" else None,
+        "temperature": args.temperature,
+        "max_tokens": args.max_tokens,
+        "trigger": trigger.to_dict(),
+        "strategies": strategy_names,
+        "transcripts": [str(path) for path in args.transcripts],
+        "status": "running",
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
+
+    with (out_dir / "summary.jsonl").open("w") as summary_file:
+        for path in args.transcripts:
+            transcript = load_transcript(path)
+            for name in strategy_names:
+                engine = ScribeEngine(build_strategy(name, max_tokens=args.max_tokens), llm, trigger)
+                result = engine.run(transcript, case_id=path.stem)
+                (out_dir / "visits" / f"{path.stem}__{name}.json").write_text(
+                    json.dumps(result, indent=2)
+                )
+                row = {"case_id": path.stem, "strategy": name, **result["summary"]}
+                row.pop("final_verification", None)
+                summary_file.write(json.dumps(row) + "\n")
+                print(
+                    f"{path.stem:40s} {name:10s} ticks={row['ticks']:3d} "
+                    f"failed={row['failed_ticks']} note_ready_ms={row['note_ready_ms']} "
+                    f"prompt_tokens={row['prompt_tokens']}"
+                )
+
+    manifest["status"] = "completed"
+    manifest["completed_at"] = datetime.now(timezone.utc).isoformat()
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    print(f"Results: {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
