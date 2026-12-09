@@ -1,0 +1,132 @@
+import unittest
+
+from app.scribe import ScribeEngine, TriggerConfig
+from app.scribe.llm import FakeLLM
+from app.scribe.strategies import build_strategy
+from tests.test_scribe_memory import VISIT
+
+
+def call(name, **arguments):
+    return {"name": name, "arguments": arguments}
+
+
+def sentences(*pairs):
+    return [{"text": text, "citations": list(ids)} for text, ids in pairs]
+
+
+def scripted(steps):
+    """Returns the scripted steps in order, one per model call."""
+    queue = list(steps)
+
+    def responder(request):
+        step = queue.pop(0)
+        return step if isinstance(step, dict) else {"content": step}
+
+    return responder
+
+
+def run(steps, **options):
+    llm = FakeLLM(scripted(steps))
+    strategy = build_strategy("s3_agent", **options)
+    result = ScribeEngine(strategy, llm, TriggerConfig()).run(VISIT)
+    return result, llm
+
+
+class S3AgentTests(unittest.TestCase):
+    def test_agent_corrects_fact_after_searching_transcript(self):
+        steps = [
+            # Update 1 (p1, p2, d1)
+            {"tool_calls": [
+                call("fact_add", entity_type="symptom", entity="dysuria", attribute="duration",
+                     value="3 days", polarity="present", evidence=["p1"]),
+                call("fact_add", entity_type="allergy", entity="clindamycin",
+                     attribute="presence", value="", polarity="present", evidence=["p2"])]},
+            {"tool_calls": [
+                call("note_rewrite_section", section="subjective", sentences=sentences(
+                    ("Dysuria for 3 days.", ["p1"]), ("Allergic to clindamycin.", ["p2"]))),
+                call("done")]},
+            # Update 2 (p3, d2)
+            {"tool_calls": [call("transcript_search", query="burning pee")]},
+            {"tool_calls": [
+                call("fact_update", fact_id="f_0001", value="1 week", polarity="present",
+                     evidence=["p3"]),
+                call("fact_add", entity_type="symptom", entity="fever", attribute="presence",
+                     value="", polarity="denied", evidence=["p3"])]},
+            {"tool_calls": [
+                call("note_rewrite_section", section="subjective", sentences=sentences(
+                    ("Dysuria for 1 week.", ["p3"]), ("Allergic to clindamycin.", ["p2"]),
+                    ("Denies fever.", ["p3"]))),
+                call("done")]},
+        ]
+        result, llm = run(steps)
+        first, second = (t["details"] for t in result["ticks"])
+        self.assertEqual((first["steps"], first["ended_by"]), (2, "done"))
+        self.assertEqual((second["steps"], second["searches"], second["tool_errors"]),
+                         (3, 1, 0))
+        search = second["tool_trace"][0]["result"]["segments"]
+        self.assertEqual([line.split("]")[0] for line in search], ["[p1", "[p3"])
+        # The search result is fed back to the model as a tool message.
+        tool_messages = [m for m in llm.requests[3].messages if m["role"] == "tool"]
+        self.assertIn("p1", tool_messages[-1]["content"])
+
+        facts = result["strategy_snapshot"]["facts"]
+        dysuria = [(f["value"], f["status"]) for f in facts if f["entity"] == "dysuria"]
+        self.assertEqual(dysuria, [("3 days", "superseded"), ("1 week", "active")])
+        texts = [s["text"] for s in result["final_note"]["subjective"]]
+        self.assertEqual(texts, ["Dysuria for 1 week.", "Allergic to clindamycin.",
+                                 "Denies fever."])
+        self.assertTrue(result["summary"]["final_verification"]["passed"])
+        self.assertEqual(result["summary"]["llm_calls"], 5)
+        self.assertEqual((result["summary"]["agent_steps_mean"],
+                          result["summary"]["agent_ended_by"]), (2.5, {"done": 2}))
+
+    def test_tool_errors_are_reported_back_and_counted(self):
+        steps = [
+            {"tool_calls": [
+                {"name": "fact_add", "arguments": "{not json"},
+                call("delete_everything"),
+                call("fact_update", fact_id="f_0042", value="x", polarity="present",
+                     evidence=["p1"]),
+                call("note_rewrite_section", section="plan",
+                     sentences=sentences(("Antibiotics.", ["d9"]))),
+                call("done")]},
+            {"tool_calls": [call("done")]},
+        ]
+        result, llm = run(steps)
+        first = result["ticks"][0]["details"]
+        self.assertEqual(first["tool_errors"], 4)
+        reasons = [t["result"].get("reason") or t["result"].get("warning")
+                   for t in first["tool_trace"]]
+        self.assertEqual(reasons[:3], ["arguments are not valid JSON",
+                                       "unknown tool 'delete_everything'", "unknown_fact_id"])
+        self.assertIn("d9", reasons[3])
+        # The section with a bad citation is applied, and verification flags it.
+        self.assertEqual(result["ticks"][0]["verification"]["issues"][0]["code"],
+                         "unknown_citation")
+
+    def test_step_cap_ends_the_update(self):
+        steps = [{"tool_calls": [call("transcript_search", query="fever")]}] * 4
+        result, llm = run(steps + steps, max_steps=4)
+        for tick in result["ticks"]:
+            self.assertEqual((tick["details"]["steps"], tick["details"]["ended_by"]),
+                             (4, "step_cap"))
+        self.assertEqual(len(llm.requests), 8)
+
+    def test_answer_without_tool_call_ends_the_update(self):
+        result, llm = run(["Nothing to record.", "Nothing to record."])
+        self.assertEqual([t["details"]["ended_by"] for t in result["ticks"]],
+                         ["no_tool_call", "no_tool_call"])
+        self.assertEqual(result["summary"]["final_sentences"], 0)
+
+    def test_default_fake_agent_runs_end_to_end(self):
+        llm = FakeLLM()
+        result = ScribeEngine(build_strategy("s3_agent"), llm, TriggerConfig()).run(VISIT)
+        self.assertEqual([t["status"] for t in result["ticks"]], ["ok", "ok"])
+        self.assertEqual([t["details"]["ended_by"] for t in result["ticks"]], ["done", "done"])
+        cited = [c for s in result["final_note"]["subjective"] for c in s["citations"]]
+        self.assertEqual(cited, ["p1", "p2", "p3"])
+        self.assertTrue(result["summary"]["final_verification"]["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

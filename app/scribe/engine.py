@@ -189,6 +189,10 @@ class ScribeEngine:
         final = records[-1] if records else None
         during_visit = [record for record in records if record.reason != "final"]
         kept = [record.kept_up for record in records if record.kept_up is not None]
+        agent = [record.details for record in records if "steps" in record.details]
+        ended_by: dict[str, int] = {}
+        for details in agent:
+            ended_by[details["ended_by"]] = ended_by.get(details["ended_by"], 0) + 1
         return {
             "ticks": len(records),
             "ticks_during_visit": len(during_visit),
@@ -209,4 +213,11 @@ class ScribeEngine:
             "segments_never_in_draft": len(segments) - covered,
             "final_sentences": draft.sentence_count(),
             "final_verification": final.verification if final else None,
+            # Agent strategies only (S3); None for the others.
+            "agent_steps_mean": (
+                round(sum(d["steps"] for d in agent) / len(agent), 3) if agent else None
+            ),
+            "agent_tool_calls": sum(d["tool_calls"] for d in agent) if agent else None,
+            "agent_tool_errors": sum(d["tool_errors"] for d in agent) if agent else None,
+            "agent_ended_by": ended_by or None,
         }

@@ -107,3 +107,28 @@ NOTE_SCHEMA = {
     "required": list(SECTIONS),
     "additionalProperties": False,
 }
+
+
+def sections_schema(sections: list[str]) -> dict:
+    """Schema for a response that rewrites only the given sections."""
+    unknown = [name for name in sections if name not in SECTIONS]
+    if unknown:
+        raise ValueError(f"Unknown sections: {unknown}")
+    return {
+        "type": "object",
+        "properties": {name: {"type": "array", "items": SENTENCE_SCHEMA} for name in sections},
+        "required": list(sections),
+        "additionalProperties": False,
+    }
+
+
+def parse_sections(value: dict, sections: list[str]) -> dict[str, list[NoteSentence]]:
+    if not isinstance(value, dict):
+        raise ValueError("Section rewrite must be a JSON object")
+    parsed: dict[str, list[NoteSentence]] = {}
+    for name in sections:
+        items = value.get(name)
+        if not isinstance(items, list):
+            raise ValueError(f"Missing or invalid section {name}")
+        parsed[name] = [s for s in (NoteSentence.from_dict(item) for item in items) if s.text]
+    return parsed

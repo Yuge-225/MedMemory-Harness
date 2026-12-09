@@ -237,16 +237,99 @@ def transcript_lines(text: str) -> list[tuple[str, str, str]]:
     ]
 
 
-def fake_note_responder(request: LLMRequest) -> str:
-    """Builds a note from transcript lines found in the prompt: patient lines go
-    to subjective, doctor lines to plan, each citing its own segment ID."""
-    prompt = "\n".join(str(message.get("content", "")) for message in request.messages)
-    note: dict[str, list[dict[str, Any]]] = {
-        "subjective": [], "objective": [], "assessment": [], "plan": [],
-    }
-    for segment_id, role, text in transcript_lines(prompt):
-        section = "subjective" if role == "patient" else "plan"
+def _block(prompt: str, title: str) -> str:
+    """Text under a "TITLE" header line, up to the next blank-line header."""
+    match = re.search(rf"(?:^|\n){re.escape(title)}\n(.*?)(?:\n\n[A-Z][A-Z ()]+\n|\Z)", prompt, re.S)
+    return match.group(1) if match else ""
+
+
+def _empty_note() -> dict[str, list[dict[str, Any]]]:
+    return {"subjective": [], "objective": [], "assessment": [], "plan": []}
+
+
+def _sentence_for(role: str) -> str:
+    return "subjective" if role == "patient" else "plan"
+
+
+_FACT_LINE = re.compile(
+    r"^(?P<id>f_\d+) \| (?P<type>\w+) \| (?P<entity>[^|]+) \| (?P<attr>[^|]+) \| "
+    r"(?P<polarity>\w+) \| evidence: (?P<evidence>.*)$"
+)
+
+
+def _fake_agent_step(request: LLMRequest) -> dict[str, Any]:
+    """Step 0: fact_add per new line. Step 1: rewrite changed sections, then done."""
+    first_user = next(m for m in request.messages if m.get("role") == "user")["content"]
+    lines = transcript_lines(_block(first_user, "NEW SEGMENTS"))
+    steps_done = sum(1 for m in request.messages if m.get("role") == "assistant")
+    if not lines:
+        return {"tool_calls": [{"name": "done", "arguments": {}}]}
+    if steps_done == 0:
+        return {"tool_calls": [
+            {"name": "fact_add", "arguments": {
+                "entity_type": "symptom" if role == "patient" else "plan_item",
+                "entity": f"statement {segment_id}", "attribute": "presence",
+                "value": text[:60], "polarity": "present", "evidence": [segment_id]}}
+            for segment_id, role, text in lines
+        ]}
+    note = json.loads(_block(first_user, "CURRENT NOTE (JSON)") or "null") or _empty_note()
+    changed = []
+    for segment_id, role, text in lines:
+        section = _sentence_for(role)
         note[section].append({"text": text, "citations": [segment_id]})
+        if section not in changed:
+            changed.append(section)
+    calls = [{"name": "note_rewrite_section",
+              "arguments": {"section": name, "sentences": note[name]}} for name in changed]
+    return {"tool_calls": calls + [{"name": "done", "arguments": {}}]}
+
+
+def fake_note_responder(request: LLMRequest) -> str | dict[str, Any]:
+    """Deterministic stand-in for the model, keyed on the request purpose.
+
+    note.full      patient lines -> subjective, doctor lines -> plan
+    note.rolling   previous draft plus the NEW TRANSCRIPT lines
+    facts.extract  one ADD per new line (patient: symptom, doctor: plan_item)
+    note.sections  one sentence per active fact in the requested sections
+    """
+    from .facts import SECTION_FOR_TYPE  # local import keeps llm.py dependency-free
+
+    prompt = "\n".join(str(message.get("content", "")) for message in request.messages)
+    if request.purpose == "facts.extract":
+        operations = [
+            {
+                "op": "ADD", "fact_id": "",
+                "entity_type": "symptom" if role == "patient" else "plan_item",
+                "entity": f"statement {segment_id}", "attribute": "presence",
+                "value": text[:60], "polarity": "present", "evidence": [segment_id],
+            }
+            for segment_id, role, text in transcript_lines(_block(prompt, "NEW SEGMENTS"))
+        ]
+        return json.dumps({"operations": operations or [
+            {"op": "NOOP", "fact_id": "", "entity_type": "", "entity": "", "attribute": "",
+             "value": "", "polarity": "present", "evidence": []}]})
+    if request.purpose == "agent.step":
+        return _fake_agent_step(request)
+    if request.purpose == "note.sections":
+        sections = list((request.json_schema or {}).get("properties", {}))
+        out: dict[str, list[dict[str, Any]]] = {name: [] for name in sections}
+        for line in _block(prompt, "ACTIVE FACTS").splitlines():
+            match = _FACT_LINE.match(line.strip())
+            if not match or SECTION_FOR_TYPE.get(match["type"]) not in out:
+                continue
+            out[SECTION_FOR_TYPE[match["type"]]].append({
+                "text": f"{match['entity'].strip()}: {match['attr'].strip()} ({match['polarity']}).",
+                "citations": [item.strip() for item in match["evidence"].split(",") if item.strip()],
+            })
+        return json.dumps(out)
+    if request.purpose == "note.rolling":
+        note = json.loads(_block(prompt, "CURRENT DRAFT (JSON)") or "null") or _empty_note()
+        for segment_id, role, text in transcript_lines(_block(prompt, "NEW TRANSCRIPT")):
+            note[_sentence_for(role)].append({"text": text, "citations": [segment_id]})
+        return json.dumps(note)
+    note = _empty_note()
+    for segment_id, role, text in transcript_lines(prompt):
+        note[_sentence_for(role)].append({"text": text, "citations": [segment_id]})
     for section in note:
         note[section] = note[section][-5:]
     return json.dumps(note)
@@ -257,7 +340,7 @@ class FakeLLM:
 
     def __init__(
         self,
-        responder: Callable[[LLMRequest], str] = fake_note_responder,
+        responder: Callable[[LLMRequest], str | dict[str, Any]] = fake_note_responder,
         *,
         ms_per_prompt_token: float = 0.0,
         ms_per_output_token: float = 0.0,
@@ -270,6 +353,18 @@ class FakeLLM:
     def complete(self, request: LLMRequest) -> LLMResponse:
         self.requests.append(request)
         output = self.responder(request)
+        tool_calls: list[ToolCall] = []
+        if isinstance(output, dict):  # {"content": "...", "tool_calls": [{"name", "arguments"}]}
+            tool_calls = [
+                ToolCall(
+                    call_id=f"call_{len(self.requests)}_{index}",
+                    name=item["name"],
+                    arguments=item["arguments"] if isinstance(item.get("arguments"), str)
+                    else json.dumps(item.get("arguments", {})),
+                )
+                for index, item in enumerate(output.get("tool_calls", []))
+            ]
+            output = output.get("content", "") + "".join(c.arguments for c in tool_calls)
         prompt_tokens = sum(len(str(m.get("content", "")).split()) for m in request.messages)
         output_tokens = len(output.split())
         ttft = round(prompt_tokens * self.ms_per_prompt_token, 3)
@@ -281,6 +376,7 @@ class FakeLLM:
             ttft_any_ms=ttft,
             ttft_content_ms=ttft,
             e2e_ms=round(ttft + output_tokens * self.ms_per_output_token, 3),
-            finish_reason="stop",
+            finish_reason="tool_calls" if tool_calls else "stop",
         )
-        return LLMResponse(content=output, record=record)
+        content = "" if tool_calls else output
+        return LLMResponse(content=content, tool_calls=tool_calls, record=record)

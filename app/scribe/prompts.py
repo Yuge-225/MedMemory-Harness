@@ -38,3 +38,205 @@ def full_transcript_messages(transcript_text: str) -> list[dict[str, str]]:
             "content": f"TRANSCRIPT\n{transcript_text}\n\nTASK\n{FULL_NOTE_TASK}",
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# S1 Rolling Draft: the previous draft is the only memory.
+# ---------------------------------------------------------------------------
+
+ROLLING_TASK = """\
+Update the CURRENT DRAFT using the NEW TRANSCRIPT segments.
+- Keep every existing sentence and its citations unless the new segments change it.
+- Add new facts from the new segments; apply corrections and denials they contain.
+- EARLIER CONTEXT is shown only to make the new segments understandable; its content
+  is already reflected in the draft.
+Return the complete updated note."""
+
+
+def rolling_draft_messages(
+    draft_json: str, earlier_text: str, new_text: str
+) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": NOTE_RULES},
+        {
+            "role": "user",
+            "content": (
+                f"CURRENT DRAFT (JSON)\n{draft_json}\n\n"
+                f"EARLIER CONTEXT\n{earlier_text or '(none)'}\n\n"
+                f"NEW TRANSCRIPT\n{new_text}\n\n"
+                f"TASK\n{ROLLING_TASK}"
+            ),
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# S2 Fact Pipeline (Mem0-style): call 1 extracts memory operations,
+# code applies them, call 2 rewrites only the affected note sections.
+# ---------------------------------------------------------------------------
+
+EXTRACT_RULES = """\
+You maintain a structured record of clinical facts while a doctor-patient
+conversation is in progress. Read the NEW SEGMENTS and return the operations
+needed to keep CURRENT FACTS correct.
+
+A fact is (entity_type, entity, attribute, value, polarity).
+- entity_type: one of symptom, medication, allergy, past_history, family_history,
+  social_history, vital_sign, exam_finding, test_result, diagnosis, plan_item.
+  Use medication for drugs the patient already takes and plan_item for anything the
+  doctor recommends, prescribes, orders or schedules.
+- entity: the specific thing, in short lowercase clinical words ("dysuria",
+  "clindamycin", "blood pressure", "urinary tract infection", "nitrofurantoin").
+- attribute: what is said about it: presence, onset, duration, severity, location,
+  character, frequency, dose, reaction, value, course, instruction, or another
+  short word. Use presence when the statement is only that it exists or not.
+- value: the stated value in short words ("3 days", "sharp", "81 mg daily"); empty
+  for presence.
+- polarity: present, denied (the patient says no / does not have it), or uncertain.
+
+Operations:
+- ADD: a new fact. Set fact_id to "".
+- UPDATE: a statement corrects or changes an active fact. Set fact_id to that fact's
+  ID and give the new value or polarity.
+- NEGATE: an active fact is retracted or denied. Set fact_id to that fact's ID.
+- NOOP: the new segments contain nothing clinically relevant. Return one NOOP.
+
+Rules:
+- Use only what the NEW SEGMENTS state. EARLIER CONTEXT only explains them.
+- Every operation except NOOP cites the segment IDs that state it in "evidence".
+- A doctor's question alone is not a fact; the patient's answer is.
+- One operation per fact. Different symptoms are different entities."""
+
+EXTRACT_TASK = "Return the operations for the NEW SEGMENTS."
+
+OPERATIONS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "operations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "op": {"type": "string", "enum": ["ADD", "UPDATE", "NEGATE", "NOOP"]},
+                    "fact_id": {"type": "string"},
+                    "entity_type": {"type": "string"},
+                    "entity": {"type": "string"},
+                    "attribute": {"type": "string"},
+                    "value": {"type": "string"},
+                    "polarity": {"type": "string", "enum": ["present", "denied", "uncertain"]},
+                    "evidence": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": [
+                    "op", "fact_id", "entity_type", "entity", "attribute",
+                    "value", "polarity", "evidence",
+                ],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["operations"],
+    "additionalProperties": False,
+}
+
+
+def extract_messages(
+    facts_text: str, earlier_text: str, new_text: str
+) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": EXTRACT_RULES},
+        {
+            "role": "user",
+            "content": (
+                f"CURRENT FACTS\n{facts_text}\n\n"
+                f"EARLIER CONTEXT\n{earlier_text or '(none)'}\n\n"
+                f"NEW SEGMENTS\n{new_text}\n\n"
+                f"TASK\n{EXTRACT_TASK}"
+            ),
+        },
+    ]
+
+
+SECTION_TASK = """\
+Rewrite only these note sections: {sections}.
+Write them from the ACTIVE FACTS. Each fact line ends with the segment IDs to cite.
+Write denied facts as denied. Do not mention superseded values.
+Return JSON with exactly the keys {sections}."""
+
+
+def section_messages(
+    facts_text: str, recent_text: str, current_sections: str, sections: list[str]
+) -> list[dict[str, str]]:
+    names = ", ".join(sections)
+    return [
+        {"role": "system", "content": NOTE_RULES},
+        {
+            "role": "user",
+            "content": (
+                f"ACTIVE FACTS\n{facts_text}\n\n"
+                f"RECENT TRANSCRIPT\n{recent_text or '(none)'}\n\n"
+                f"CURRENT TEXT OF THESE SECTIONS\n{current_sections}\n\n"
+                f"TASK\n{SECTION_TASK.format(sections=names)}"
+            ),
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# S3 Self-editing Agent (MemGPT/Letta-style): the model edits its own memory
+# and the note through tools, over several steps per update.
+# ---------------------------------------------------------------------------
+
+AGENT_RULES = """\
+You are a clinical scribe agent working while a doctor-patient conversation is in
+progress. You keep two things up to date with tools: a record of clinical facts and
+a SOAP note. Each update you receive NEW SEGMENTS of the transcript.
+
+Facts are (entity_type, entity, attribute, value, polarity).
+- entity_type: one of symptom, medication, allergy, past_history, family_history,
+  social_history, vital_sign, exam_finding, test_result, diagnosis, plan_item.
+  Use medication for drugs the patient already takes and plan_item for anything the
+  doctor recommends, prescribes, orders or schedules.
+- entity: short lowercase clinical words. attribute: presence, onset, duration,
+  severity, location, character, frequency, dose, reaction, value, course,
+  instruction, or another short word. polarity: present, denied or uncertain.
+
+Tools:
+- fact_add: record a new fact (including a denied finding, with polarity "denied").
+- fact_update: correct or change an active fact by its fact_id.
+- fact_negate: mark an active fact as denied or retracted by its fact_id.
+- transcript_search: find earlier transcript segments by keywords when you need to
+  check something said before.
+- note_rewrite_section: replace one SOAP section with new sentences. Rewrite a
+  section only when its facts changed.
+- done: finish this update.
+
+Rules:
+- Use only what the transcript states. A doctor's question alone is not a fact.
+- Every fact and every note sentence cites the segment IDs that support it, copied
+  exactly from the square brackets. Never invent IDs.
+- Write one clinical fact per short note sentence. Write denied facts as denied.
+  Never mention superseded values.
+- If the new segments contain nothing clinically relevant, call done immediately.
+- Be efficient: call several tools in one step when you can."""
+
+AGENT_TASK = (
+    "Update the facts and the note for the NEW SEGMENTS using the tools, then call done."
+)
+
+
+def agent_messages(
+    facts_text: str, note_json: str, earlier_text: str, new_text: str
+) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": AGENT_RULES},
+        {
+            "role": "user",
+            "content": (
+                f"CURRENT FACTS\n{facts_text}\n\n"
+                f"CURRENT NOTE (JSON)\n{note_json}\n\n"
+                f"EARLIER CONTEXT\n{earlier_text or '(none)'}\n\n"
+                f"NEW SEGMENTS\n{new_text}\n\n"
+                f"TASK\n{AGENT_TASK}"
+            ),
+        },
+    ]

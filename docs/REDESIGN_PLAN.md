@@ -1,6 +1,6 @@
 # Redesign Plan: Real-Time Scribe with Agent Memory
 
-Status: M1 offline core implemented (`app/scribe/`, `scripts/run_replay.py`, `tests/test_scribe_engine.py`); S1–S3 and the GPU smoke test (M0) not started. Branch: `redesign/realtime-scribe-memory`.
+Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). The GPU smoke test (M0) has not run. No result from the fake model is a performance or quality measurement.
 
 ## 1. Why the redesign
 
