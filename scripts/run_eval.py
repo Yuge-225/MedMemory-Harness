@@ -216,6 +216,7 @@ def main() -> int:
     parser.add_argument("--judge-api-key-env", default="MEDMEMORY_JUDGE_API_KEY")
     parser.add_argument("--judge-reasoning-effort", default="medium")
     parser.add_argument("--judge-max-tokens", type=int, default=8192)
+    parser.add_argument("--batch-size", type=int, default=25, help="items per recall/support call")
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0, help="evaluate at most this many visits")
@@ -233,7 +234,7 @@ def main() -> int:
             timeout_seconds=args.timeout, reasoning_via="param", structured_output=True,
         )
         model_tag = slug(args.judge_model)
-    judge = Judge(llm, max_tokens=args.judge_max_tokens)
+    judge = Judge(llm, max_tokens=args.judge_max_tokens, batch_size=args.batch_size)
     cases = CaseIndex(args.cases)
     wanted = {s.strip() for s in args.strategies.split(",") if s.strip()}
 
@@ -261,7 +262,8 @@ def main() -> int:
         "judge": args.judge, "judge_model": args.judge_model if args.judge == "openai" else None,
         "judge_reasoning_effort": args.judge_reasoning_effort if args.judge == "openai" else None,
         "cases": [str(path) for path in args.cases], "runs": [str(path) for path in args.runs],
-        "visits": len(visits), "visits_without_reference": skipped, "status": "running",
+        "visits": len(visits), "visits_without_reference": skipped, "batch_size": args.batch_size,
+        "strategies": sorted(wanted) or None, "status": "running",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
 

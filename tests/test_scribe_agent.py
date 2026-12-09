@@ -105,12 +105,12 @@ class S3AgentTests(unittest.TestCase):
                          "unknown_citation")
 
     def test_step_cap_ends_the_update(self):
-        steps = [{"tool_calls": [call("transcript_search", query="fever")]}] * 4
-        result, llm = run(steps + steps, max_steps=4)
-        for tick in result["ticks"]:
-            self.assertEqual((tick["details"]["steps"], tick["details"]["ended_by"]),
-                             (4, "step_cap"))
-        self.assertEqual(len(llm.requests), 8)
+        # The final update gets final_extra_steps more steps than the others.
+        steps = [{"tool_calls": [call("transcript_search", query="fever")]}] * 10
+        result, llm = run(steps, max_steps=4, final_extra_steps=2)
+        self.assertEqual([(t["details"]["steps"], t["details"]["ended_by"])
+                          for t in result["ticks"]], [(4, "step_cap"), (6, "step_cap")])
+        self.assertEqual(len(llm.requests), 10)
 
     def test_answer_without_tool_call_ends_the_update(self):
         result, llm = run(["Nothing to record.", "Nothing to record."])
@@ -126,10 +126,6 @@ class S3AgentTests(unittest.TestCase):
         cited = [c for s in result["final_note"]["subjective"] for c in s["citations"]]
         self.assertEqual(cited, ["p1", "p2", "p3"])
         self.assertTrue(result["summary"]["final_verification"]["passed"])
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class S3NoteToolTests(unittest.TestCase):
@@ -154,3 +150,60 @@ class S3NoteToolTests(unittest.TestCase):
                          ["Dysuria for 3 days.", "Allergic to clindamycin."])
         self.assertEqual(result["ticks"][0]["details"]["tool_trace"][1]["result"]["section_sentences"], 2)
         self.assertEqual([s["text"] for s in second["note"]["subjective"]], ["Dysuria for 1 week."])
+
+
+class S3NoteSyncTests(unittest.TestCase):
+    def test_batch_add_and_stale_sentence_blocks_done_once(self):
+        steps = [
+            # Update 1: two facts in one batch call, then the note.
+            {"tool_calls": [call("fact_add", facts=[
+                {"entity_type": "symptom", "entity": "dysuria", "attribute": "duration",
+                 "value": "3 days", "polarity": "present", "evidence": ["p1"]},
+                {"entity_type": "allergy", "entity": "clindamycin", "attribute": "presence",
+                 "value": "", "polarity": "present", "evidence": ["p2"]}])]},
+            {"tool_calls": [
+                call("note_append", section="subjective", sentences=sentences(
+                    ("Dysuria for 3 days.", ["p1"]), ("Allergic to clindamycin.", ["p2"]))),
+                call("done")]},
+            # Update 2 (final): correct the fact but try to finish without fixing the note.
+            {"tool_calls": [call("fact_update", fact_id="f_0001", value="1 week",
+                                 polarity="present", evidence=["p3"]), call("done")]},
+            {"tool_calls": [
+                call("note_rewrite_section", section="subjective", sentences=sentences(
+                    ("Dysuria for 1 week.", ["p3"]), ("Allergic to clindamycin.", ["p2"]))),
+                call("done")]},
+        ]
+        result, _ = run(steps)
+        first, second = (t["details"] for t in result["ticks"])
+        self.assertEqual(first["tool_trace"][0]["result"]["fact_ids"], ["f_0001", "f_0002"])
+        update = second["tool_trace"][0]["result"]
+        self.assertEqual(update["note_sentences_citing_old_value"],
+                         ["subjective: Dysuria for 3 days."])
+        refused = second["tool_trace"][1]["result"]
+        self.assertEqual(refused["status"], "not_done")
+        self.assertIn("Dysuria for 3 days.", refused["items"][0])
+        self.assertEqual((second["done_refused"], second["ended_by"]), (1, "done"))
+        self.assertEqual([s["text"] for s in result["final_note"]["subjective"]],
+                         ["Dysuria for 1 week.", "Allergic to clindamycin."])
+
+    def test_final_update_refuses_done_while_a_section_owed_facts_is_empty(self):
+        plan_fact = {"entity_type": "plan_item", "entity": "antibiotics", "attribute": "course",
+                     "value": "3 days", "polarity": "present", "evidence": ["d2"]}
+        steps = [
+            {"tool_calls": [call("done")]},
+            {"tool_calls": [call("fact_add", facts=[plan_fact]), call("done")]},
+            {"tool_calls": [call("done")]},  # second done is accepted
+        ]
+        result, _ = run(steps)
+        final = result["ticks"][1]["details"]
+        refused = final["tool_trace"][1]["result"]
+        self.assertEqual(refused["status"], "not_done")
+        self.assertIn("plan is empty but has 1 active facts", refused["items"][0])
+        self.assertEqual((final["done_refused"], final["steps"], final["ended_by"]),
+                         (1, 2, "done"))
+        # Only one refusal per update: the agent is never trapped.
+        self.assertEqual(result["ticks"][0]["details"]["done_refused"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

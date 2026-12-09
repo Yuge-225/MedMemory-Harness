@@ -183,3 +183,21 @@ class S1StrategyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class S2ChunkTests(unittest.TestCase):
+    def test_long_new_text_is_extracted_in_chunks_of_whole_segments(self):
+        llm = FakeLLM()
+        strategy = build_strategy("s2_facts", chunk_words=8)
+        result = ScribeEngine(strategy, llm, TriggerConfig()).run(VISIT)
+        extracts = [r for r in llm.requests if r.purpose == "facts.extract"]
+        # Update 1 holds p1 (7 words), p2 (5), d1 (2): chunks [p1] [p2, d1].
+        # Update 2 holds p3 (11) and d2 (7): one chunk each.
+        self.assertEqual(result["ticks"][0]["details"]["extract_calls"], 2)
+        self.assertEqual(result["ticks"][1]["details"]["extract_calls"], 2)
+        self.assertEqual(len(extracts), 4)
+        # The second chunk sees the facts from the first chunk and p1 as context.
+        second = extracts[1].messages[-1]["content"]
+        self.assertIn("statement p1", second.split("EARLIER CONTEXT")[0])
+        self.assertIn("[p1]", second.split("EARLIER CONTEXT")[1].split("NEW SEGMENTS")[0])
+        self.assertEqual(len(result["strategy_snapshot"]["facts"]), 5)

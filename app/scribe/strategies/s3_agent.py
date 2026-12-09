@@ -6,6 +6,14 @@ to rewrite. Code only executes and validates the tool calls. The loop ends
 when the model calls ``done``, answers without a tool call, or reaches the
 step cap.
 
+Two checks keep the note in step with the fact store. Both are reported back
+to the model, which does the actual editing:
+- after fact_update / fact_negate, the tool result lists note sentences that
+  cite the superseded fact's evidence;
+- ``done`` is refused once per update while such sentences are unchanged, or,
+  at the final update, while a section is empty although active facts belong
+  in it.
+
 Within one update every step resends the previous messages plus the new tool
 results, so the prompt grows only at its end and stays prefix-cacheable.
 """
@@ -41,15 +49,24 @@ def _tool(name: str, description: str, properties: dict, required: list[str]) ->
     }
 
 
+_FACT_FIELDS = {
+    "entity_type": {"type": "string", "enum": list(ENTITY_TYPES)},
+    "entity": {"type": "string"},
+    "attribute": {"type": "string"},
+    "value": {"type": "string"},
+    "polarity": {"type": "string", "enum": list(POLARITIES)},
+    "evidence": _EVIDENCE,
+}
+
 TOOLS = [
-    _tool("fact_add", "Record a new clinical fact.", {
-        "entity_type": {"type": "string", "enum": list(ENTITY_TYPES)},
-        "entity": {"type": "string"},
-        "attribute": {"type": "string"},
-        "value": {"type": "string"},
-        "polarity": {"type": "string", "enum": list(POLARITIES)},
-        "evidence": _EVIDENCE,
-    }, ["entity_type", "entity", "attribute", "value", "polarity", "evidence"]),
+    _tool("fact_add", "Record one or more new clinical facts. Put all new facts in one call.", {
+        "facts": {"type": "array", "items": {
+            "type": "object",
+            "properties": _FACT_FIELDS,
+            "required": list(_FACT_FIELDS),
+            "additionalProperties": False,
+        }},
+    }, ["facts"]),
     _tool("fact_update", "Correct or change an active fact.", {
         "fact_id": {"type": "string"},
         "value": {"type": "string"},
@@ -88,11 +105,13 @@ class S3SelfEditingAgent(ScribeStrategy):
         max_tokens: int | None = 2048,
         earlier_segments: int = 4,
         max_steps: int = 6,
+        final_extra_steps: int = 4,
         search_limit: int = 5,
     ) -> None:
         self.max_tokens = max_tokens
         self.earlier_segments = earlier_segments
         self.max_steps = max_steps
+        self.final_extra_steps = final_extra_steps
         self.search_limit = search_limit
         self.reset()
 
@@ -110,15 +129,20 @@ class S3SelfEditingAgent(ScribeStrategy):
             json.dumps(tick.draft.to_dict(), ensure_ascii=False),
             tick.log.render(earlier),
             tick.log.render(tick.new_segments),
+            final=tick.is_final,
         )
         draft = tick.draft
         calls: list[LLMCallRecord] = []
         trace: list[dict[str, Any]] = []
         memory_ops: list[dict[str, Any]] = []
-        stats = {"steps": 0, "tool_calls": 0, "tool_errors": 0, "searches": 0}
+        stats = {"steps": 0, "tool_calls": 0, "tool_errors": 0, "searches": 0,
+                 "done_refused": 0}
+        # Note sentences that cite a fact superseded during this update.
+        stale: list[dict[str, Any]] = []
         ended_by = "step_cap"
+        max_steps = self.max_steps + (self.final_extra_steps if tick.is_final else 0)
 
-        for step in range(self.max_steps):
+        for step in range(max_steps):
             request = LLMRequest(
                 purpose="agent.step",
                 messages=list(messages),
@@ -148,14 +172,23 @@ class S3SelfEditingAgent(ScribeStrategy):
             finished = False
             for call in response.tool_calls:
                 stats["tool_calls"] += 1
-                result, draft = self._execute(call, tick, draft, memory_ops, stats)
+                if call.name == "done":
+                    open_items = [] if stats["done_refused"] else self._open_items(tick, draft, stale)
+                    if open_items:
+                        stats["done_refused"] += 1
+                        result = {"status": "not_done", "reason": (
+                            "Fix these first, then call done again."), "items": open_items}
+                    else:
+                        result = {"status": "ok"}
+                        finished = True
+                else:
+                    result, draft = self._execute(call, tick, draft, memory_ops, stats, stale)
                 trace.append({"step": step, "tool": call.name, "result": result})
                 messages.append({
                     "role": "tool",
                     "tool_call_id": call.call_id,
                     "content": json.dumps(result, ensure_ascii=False),
                 })
-                finished = finished or call.name == "done"
             if finished:
                 ended_by = "done"
                 break
@@ -168,6 +201,36 @@ class S3SelfEditingAgent(ScribeStrategy):
         }
         return TickOutput(draft, calls, memory_ops, details)
 
+    def _open_items(self, tick: TickInput, draft: NoteDraft,
+                    stale: list[dict[str, Any]]) -> list[str]:
+        """What the note still owes the fact store before the update may end."""
+        items = []
+        for entry in stale:
+            texts = [s.text for s in draft.sections.get(entry["section"], [])]
+            if entry["text"] in texts:
+                items.append(f"{entry['section']} still says \"{entry['text']}\", which cites "
+                             f"superseded fact {entry['fact_id']}; rewrite or remove it.")
+        if tick.is_final:
+            for section in SECTIONS:
+                owed = [f for f in self.store.active() if f.section == section]
+                if owed and not draft.sections.get(section):
+                    ids = ", ".join(f.fact_id for f in owed[:12])
+                    items.append(f"{section} is empty but has {len(owed)} active facts "
+                                 f"({ids}); write it.")
+        return items
+
+    def _citing_sentences(self, draft: NoteDraft, fact_id: str | None) -> list[dict[str, Any]]:
+        old = self.store.get(fact_id) if fact_id else None
+        if old is None:
+            return []
+        evidence = set(old.evidence)
+        return [
+            {"section": name, "text": sentence.text, "fact_id": old.fact_id}
+            for name in SECTIONS
+            for sentence in draft.sections.get(name, [])
+            if evidence & set(sentence.citations)
+        ]
+
     def _execute(
         self,
         call: ToolCall,
@@ -175,6 +238,7 @@ class S3SelfEditingAgent(ScribeStrategy):
         draft: NoteDraft,
         memory_ops: list[dict[str, Any]],
         stats: dict[str, int],
+        stale: list[dict[str, Any]],
     ) -> tuple[dict[str, Any], NoteDraft]:
         def error(reason: str) -> tuple[dict[str, Any], NoteDraft]:
             stats["tool_errors"] += 1
@@ -187,8 +251,28 @@ class S3SelfEditingAgent(ScribeStrategy):
         if not isinstance(args, dict):
             return error("arguments must be a JSON object")
 
-        if call.name == "done":
-            return {"status": "ok"}, draft
+        if call.name == "fact_add":
+            # The batch form is {"facts": [...]}; a single flat fact is also accepted.
+            items = args["facts"] if isinstance(args.get("facts"), list) else [args]
+            added, errors = [], []
+            for item in items:
+                result = self.store.apply({"op": "ADD", **(item if isinstance(item, dict) else {})},
+                                          tick.log, tick.tick.fire_time_s)
+                memory_ops.append(result.to_dict())
+                if result.status == "applied":
+                    added.append(result.fact_id)
+                    if result.superseded:
+                        stale.extend(self._citing_sentences(draft, result.superseded))
+                else:
+                    errors.append(result.reason)
+            if errors:
+                stats["tool_errors"] += 1
+            if not added:
+                return {"status": "error", "reason": "; ".join(errors) or "no facts given"}, draft
+            reply: dict[str, Any] = {"status": "ok", "fact_ids": added}
+            if errors:
+                reply["rejected"] = errors
+            return reply, draft
 
         if call.name in _FACT_OPS:
             raw = {"op": _FACT_OPS[call.name], **args}
@@ -199,6 +283,11 @@ class S3SelfEditingAgent(ScribeStrategy):
             reply = {"status": "ok", "fact_id": result.fact_id}
             if result.superseded:
                 reply["superseded"] = result.superseded
+                citing = self._citing_sentences(draft, result.superseded)
+                stale.extend(citing)
+                if citing:
+                    reply["note_sentences_citing_old_value"] = [
+                        f"{c['section']}: {c['text']}" for c in citing]
             return reply, draft
 
         if call.name == "transcript_search":

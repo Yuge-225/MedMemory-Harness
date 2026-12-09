@@ -70,6 +70,18 @@ def rolling_draft_messages(
     ]
 
 
+# Shared by S2 and S3: where facts come from. In many visits the doctor
+# dictates the examination, results, assessment and plan in a few long turns,
+# so a rule that only counts the patient's answers loses most of them.
+FACT_SOURCES = """\
+- A doctor's question alone is not a fact; the patient's answer is.
+- What the doctor states is a fact too: vital signs and examination findings
+  (vital_sign, exam_finding), test and imaging results (test_result), diagnoses and
+  impressions, including "I think you have X" or "most likely X" (diagnosis), and
+  everything the doctor orders, prescribes, recommends, refers or schedules (plan_item).
+- A long doctor turn usually holds many facts. Record each one separately."""
+
+
 # ---------------------------------------------------------------------------
 # S2 Fact Pipeline (Mem0-style): call 1 extracts memory operations,
 # code applies them, call 2 rewrites only the affected note sections.
@@ -104,7 +116,7 @@ Operations:
 Rules:
 - Use only what the NEW SEGMENTS state. EARLIER CONTEXT only explains them.
 - Every operation except NOOP cites the segment IDs that state it in "evidence".
-- A doctor's question alone is not a fact; the patient's answer is.
+""" + FACT_SOURCES + """
 - One operation per fact. Different symptoms are different entities."""
 
 EXTRACT_TASK = "Return the operations for the NEW SEGMENTS."
@@ -159,7 +171,12 @@ def extract_messages(
 SECTION_TASK = """\
 Rewrite only these note sections: {sections}.
 Write them from the ACTIVE FACTS. Each fact line ends with the segment IDs to cite.
-Write denied facts as denied. Do not mention superseded values.
+- Cover every active fact of these sections.
+- Write clinical sentences as a clinician would write them in a SOAP note, for example
+  "Right knee pain for one week, worse with walking." or "Assessment: lateral ligament
+  strain of the right knee." Never copy the fact fields literally ("knee pain present").
+- Facts about the same thing may share one sentence; it cites all their segment IDs.
+- Write denied facts as denied. Do not mention superseded values.
 Return JSON with exactly the keys {sections}."""
 
 
@@ -201,7 +218,8 @@ Facts are (entity_type, entity, attribute, value, polarity).
   instruction, or another short word. polarity: present, denied or uncertain.
 
 Tools:
-- fact_add: record a new fact (including a denied finding, with polarity "denied").
+- fact_add: record one or more new facts (including denied findings, with polarity
+  "denied"). Put all new facts of a step in one call.
 - fact_update: correct or change an active fact by its fact_id.
 - fact_negate: mark an active fact as denied or retracted by its fact_id.
 - transcript_search: find earlier transcript segments by keywords when you need to
@@ -209,12 +227,15 @@ Tools:
 - note_append: add new sentences to the end of a section; existing sentences stay.
   Use it for new information.
 - note_rewrite_section: replace a WHOLE section. The sentences you send become the
-  entire section, so include every existing sentence that should stay. Use it only
-  to correct or remove sentences, for example after fact_update or fact_negate.
+  entire section, so include every existing sentence that should stay. Use it to
+  correct or remove sentences. After fact_update or fact_negate the tool result lists
+  note sentences that cite the old value: rewrite them so the note never keeps a
+  superseded value.
 - done: finish this update.
 
 Rules:
-- Use only what the transcript states. A doctor's question alone is not a fact.
+- Use only what the transcript states.
+""" + FACT_SOURCES + """
 - Every fact and every note sentence cites the segment IDs that support it, copied
   exactly from the square brackets. Never invent IDs.
 - Write one clinical fact per short note sentence. Write denied facts as denied.
@@ -226,9 +247,15 @@ AGENT_TASK = (
     "Update the facts and the note for the NEW SEGMENTS using the tools, then call done."
 )
 
+AGENT_FINAL_TASK = (
+    "These are the last segments of the visit. Record their facts, then make sure the "
+    "note covers every active fact in its section: examination findings and results in "
+    "objective, diagnoses in assessment, orders and instructions in plan. Then call done."
+)
+
 
 def agent_messages(
-    facts_text: str, note_json: str, earlier_text: str, new_text: str
+    facts_text: str, note_json: str, earlier_text: str, new_text: str, final: bool = False
 ) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": AGENT_RULES},
@@ -239,7 +266,7 @@ def agent_messages(
                 f"CURRENT NOTE (JSON)\n{note_json}\n\n"
                 f"EARLIER CONTEXT\n{earlier_text or '(none)'}\n\n"
                 f"NEW SEGMENTS\n{new_text}\n\n"
-                f"TASK\n{AGENT_TASK}"
+                f"TASK\n{AGENT_FINAL_TASK if final else AGENT_TASK}"
             ),
         },
     ]

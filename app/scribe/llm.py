@@ -325,20 +325,19 @@ _FACT_LINE = re.compile(
 
 
 def _fake_agent_step(request: LLMRequest) -> dict[str, Any]:
-    """Step 0: fact_add per new line. Step 1: rewrite changed sections, then done."""
+    """Step 0: one fact_add with a fact per new line. Step 1: rewrite changed sections, then done."""
     first_user = next(m for m in request.messages if m.get("role") == "user")["content"]
     lines = transcript_lines(_block(first_user, "NEW SEGMENTS"))
     steps_done = sum(1 for m in request.messages if m.get("role") == "assistant")
     if not lines:
         return {"tool_calls": [{"name": "done", "arguments": {}}]}
     if steps_done == 0:
-        return {"tool_calls": [
-            {"name": "fact_add", "arguments": {
-                "entity_type": "symptom" if role == "patient" else "plan_item",
-                "entity": f"statement {segment_id}", "attribute": "presence",
-                "value": text[:60], "polarity": "present", "evidence": [segment_id]}}
+        return {"tool_calls": [{"name": "fact_add", "arguments": {"facts": [
+            {"entity_type": "symptom" if role == "patient" else "plan_item",
+             "entity": f"statement {segment_id}", "attribute": "presence",
+             "value": text[:60], "polarity": "present", "evidence": [segment_id]}
             for segment_id, role, text in lines
-        ]}
+        ]}}]}
     note = json.loads(_block(first_user, "CURRENT NOTE (JSON)") or "null") or _empty_note()
     changed = []
     for segment_id, role, text in lines:

@@ -124,8 +124,22 @@ python3 scripts/judge_calibration.py kappa results/eval/<eval_id> judge_labels.c
 
 The export is blind: it holds the item and the allowed labels, but not the judge's label. Report agreement and Cohen's kappa next to the quality metrics. If kappa is below about 0.6, change the judge prompts before trusting the numbers.
 
+Decision for this project (2026-12-09): the second rater is a different LLM (Claude), not a human. Report the result as agreement between two LLM judges, never as human calibration. Two models can share the same errors (clinical abbreviations, patient report vs. doctor inference), so this checks the consistency of the judge, not its correctness. Human labels remain a possible later addition.
+
+### First calibration result (2026-12-09, eval `20261209T180810Z`)
+
+40 items (seed 7), labelled blind by Claude from the note or transcript only. Labels: `results/calibration/labels_claude.csv`.
+
+| kind | n | agreement | Cohen's kappa |
+|---|---|---|---|
+| support | 20 | 100% | 1.00 |
+| recall | 20 | 70% | 0.10 |
+
+Five of the six recall disagreements go the same way: the judge says `supported` where the note does not contain the fact (3 cases) or states it with the wrong drug (1), or is lenient (1). The sixth is the reverse. A spot check of 10 more S2 facts that were judged `supported` while their section of the note was empty found about 6 to 7 false positives; the judge's `reason` repeats the fact instead of quoting the note. This inflates recall most for short, list-like notes (S2, S3), so **the first recall numbers are not reliable**. Planned fix: the recall judge must return a verbatim quote from the note, and a `supported` label whose quote is not found in the note is counted as `missing`.
+
+
 ## Done when
 
 - `report.md` lists all five strategies on `aci_test1` and `aci_test1_corr`, with no judge errors or only a few that are counted
 - the latency subset is replayed with one worker
-- 40 judge labels are checked by hand and kappa is reported
+- 40 judge labels are relabelled blind by a second LLM rater and the agreement (kappa) is reported as LLM–LLM agreement
