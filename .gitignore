@@ -9,3 +9,4 @@ data/live/
 models/
 results/
 test_data/*.wav
+data/eval/

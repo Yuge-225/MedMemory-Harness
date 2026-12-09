@@ -12,6 +12,11 @@ Against a vLLM server running gpt-oss-20b:
 
 Each run writes results/scribe/<run_id>/ with manifest.json, summary.jsonl
 and one JSON per (case, strategy) under visits/.
+
+--workers N replays N visits at once (one visit's ticks stay sequential).
+Concurrent visits share the GPU, so per-tick latency then includes queueing:
+use --workers 1 for latency measurements and N > 1 for quality runs.
+--resume <run_dir> continues an interrupted run and skips finished visits.
 """
 
 from __future__ import annotations
@@ -22,6 +27,8 @@ import os
 import platform
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -85,6 +92,8 @@ def main() -> int:
     parser.add_argument("--min-new-segments", type=int, default=3)
     parser.add_argument("--max-interval-seconds", type=float, default=30.0)
     parser.add_argument("--output-root", type=Path, default=ROOT / "results" / "scribe")
+    parser.add_argument("--workers", type=int, default=1, help="visits replayed concurrently")
+    parser.add_argument("--resume", type=Path, help="existing run directory to continue")
     args = parser.parse_args()
 
     strategy_names = [name.strip() for name in args.strategies.split(",") if name.strip()]
@@ -94,8 +103,12 @@ def main() -> int:
     trigger = TriggerConfig(args.pause_seconds, args.min_new_segments, args.max_interval_seconds)
     llm = build_llm(args)
 
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = args.output_root / run_id
+    if args.resume:
+        out_dir = args.resume
+        run_id = out_dir.name
+    else:
+        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out_dir = args.output_root / run_id
     (out_dir / "visits").mkdir(parents=True, exist_ok=True)
     manifest = {
         "run_id": run_id,
@@ -113,27 +126,46 @@ def main() -> int:
         "trigger": trigger.to_dict(),
         "strategies": strategy_names,
         "transcripts": [str(path) for path in args.transcripts],
+        "workers": args.workers,
         "status": "running",
     }
+    if args.resume and (out_dir / "manifest.json").exists():
+        previous = json.loads((out_dir / "manifest.json").read_text())
+        manifest["started_at"] = previous.get("started_at", manifest["started_at"])
+        manifest["resumed_at"] = datetime.now(timezone.utc).isoformat()
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
-    with (out_dir / "summary.jsonl").open("w") as summary_file:
-        for path in args.transcripts:
-            transcript = load_transcript(path)
-            for name in strategy_names:
-                engine = ScribeEngine(build_strategy(name, max_tokens=args.max_tokens), llm, trigger)
-                result = engine.run(transcript, case_id=path.stem)
-                (out_dir / "visits" / f"{path.stem}__{name}.json").write_text(
-                    json.dumps(result, indent=2)
-                )
-                row = {"case_id": path.stem, "strategy": name, **result["summary"]}
-                row.pop("final_verification", None)
-                summary_file.write(json.dumps(row) + "\n")
-                print(
-                    f"{path.stem:40s} {name:10s} ticks={row['ticks']:3d} "
-                    f"failed={row['failed_ticks']} note_ready_ms={row['note_ready_ms']} "
-                    f"prompt_tokens={row['prompt_tokens']}"
-                )
+    jobs = [
+        (path, name)
+        for path in args.transcripts
+        for name in strategy_names
+        if not (out_dir / "visits" / f"{path.stem}__{name}.json").exists()
+    ]
+    lock = threading.Lock()
+
+    def replay(job: tuple[Path, str]) -> None:
+        path, name = job
+        transcript = load_transcript(path)
+        engine = ScribeEngine(build_strategy(name, max_tokens=args.max_tokens), llm, trigger)
+        result = engine.run(transcript, case_id=path.stem)
+        row = {"case_id": path.stem, "strategy": name, **result["summary"]}
+        row.pop("final_verification", None)
+        with lock:
+            (out_dir / "visits" / f"{path.stem}__{name}.json").write_text(json.dumps(result, indent=2))
+            summary_file.write(json.dumps(row) + "\n")
+            summary_file.flush()
+            print(
+                f"{path.stem:40s} {name:10s} ticks={row['ticks']:3d} "
+                f"failed={row['failed_ticks']} note_ready_ms={row['note_ready_ms']} "
+                f"prompt_tokens={row['prompt_tokens']}",
+                flush=True,
+            )
+
+    print(f"{len(jobs)} visits to replay with {args.workers} worker(s)", flush=True)
+    with (out_dir / "summary.jsonl").open("a") as summary_file, \
+            ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for _ in pool.map(replay, jobs):
+            pass
 
     manifest["status"] = "completed"
     manifest["completed_at"] = datetime.now(timezone.utc).isoformat()
