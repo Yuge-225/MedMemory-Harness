@@ -1,6 +1,6 @@
 # Redesign Plan: Real-Time Scribe with Agent Memory
 
-Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). The GPU smoke test (M0) has not run. No result from the fake model is a performance or quality measurement.
+Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). M0 ran on an RTX 4090 on 2026-12-09: gpt-oss-20b loads, all smoke checks pass, and one PriMock57 visit replays with all five strategies (see `docs/M0_GPU_SMOKE_TEST.md`). No quality measurement exists yet; that is M4.
 
 ## 1. Why the redesign
 

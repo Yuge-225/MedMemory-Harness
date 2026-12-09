@@ -80,6 +80,10 @@ def strip_code_fences(text: str) -> str:
 
 StreamTransport = Callable[[dict[str, Any]], Iterator[dict[str, Any]]]
 
+# Some proxies (including the RunPod HTTP proxy) reject Python's default
+# "Python-urllib" user agent with 403, so every request names the client.
+USER_AGENT = "MedMemory-Scribe/1"
+
 
 def _with_reasoning_line(messages: list[dict[str, Any]], effort: str) -> list[dict[str, Any]]:
     line = f"Reasoning: {effort}"
@@ -221,7 +225,11 @@ class OpenAICompatibleClient:
         )
 
     def _http_stream(self, payload: dict[str, Any]) -> Iterator[dict[str, Any]]:
-        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream",
+            "User-Agent": USER_AGENT,
+        }
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         http_request = urllib.request.Request(

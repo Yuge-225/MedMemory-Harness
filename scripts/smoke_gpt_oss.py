@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.domain import TranscriptSegment  # noqa: E402
 from app.scribe.episodic import EpisodicLog  # noqa: E402
-from app.scribe.llm import LLMRequest, OpenAICompatibleClient  # noqa: E402
+from app.scribe.llm import USER_AGENT, LLMRequest, OpenAICompatibleClient  # noqa: E402
 from app.scribe.note import NOTE_SCHEMA, NoteDraft  # noqa: E402
 from app.scribe.prompts import (  # noqa: E402
     OPERATIONS_SCHEMA,
@@ -100,7 +100,8 @@ def record(response) -> dict[str, Any]:
 
 
 def check_models(args) -> dict[str, Any]:
-    request = urllib.request.Request(f"{args.base_url.rstrip('/')}/models")
+    request = urllib.request.Request(f"{args.base_url.rstrip('/')}/models",
+                                     headers={"User-Agent": USER_AGENT})
     key = os.environ.get(args.api_key_env)
     if key:
         request.add_header("Authorization", f"Bearer {key}")

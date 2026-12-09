@@ -27,7 +27,7 @@ From the [vLLM gpt-oss-20b recipe](https://recipes.vllm.ai/openai/gpt-oss-20b):
    - Container start command (arguments to `vllm serve`):
 
      ```text
-     openai/gpt-oss-20b --tool-call-parser openai --reasoning-parser openai_gptoss --enable-auto-tool-choice --enable-prefix-caching --max-model-len 32768 --gpu-memory-utilization 0.92
+     openai/gpt-oss-20b --tool-call-parser openai --reasoning-parser openai_gptoss --enable-auto-tool-choice --enable-prefix-caching --enable-prompt-tokens-details --max-model-len 32768 --gpu-memory-utilization 0.92
      ```
 
 3. Open the pod logs and wait for the server to report it is listening on port 8000. Record:
@@ -100,3 +100,50 @@ Stop or terminate the pod when finished. The network volume keeps the weights (i
 | Tool checks fail | Investigate the tool parser and vLLM version before S3 experiments |
 | No cached tokens and no speed-up | Check that prefix caching is enabled; the cache metrics in the report are then unavailable |
 | S2 does not produce the UPDATE | Revise the extraction prompt before M4 |
+
+## Result of the first run (2026-12-09)
+
+Setup: 1 x RTX 4090 (24 GB) on RunPod, image `vllm/vllm-openai:v0.34.0`, the start command above without `--enable-prompt-tokens-details`, `--api-key` set, no network volume. The server was ready about 9 minutes after deploy (image pull, 13-file weight download, load).
+
+Pod log:
+
+- `Using MARLIN Mxfp4 MoE backend`: the 4090 runs MXFP4 through the Marlin kernel. The model loads.
+- `GPU KV cache size: 217,321 tokens, Maximum concurrency for 32,768 tokens per request: 6.63x`.
+- Warning at start: `Auto-initialization of reasoning token IDs failed`. It had no visible effect: reasoning arrives in its own `reasoning` delta field.
+
+Client note: the RunPod HTTP proxy returns 403 for Python's default `Python-urllib` user agent. The client now sends `User-Agent: MedMemory-Scribe/1`.
+
+Smoke test: 8/8 checks passed.
+
+| Check | Finding |
+|---|---|
+| stream | Delta keys `content`, `reasoning`, `role`; usage includes `reasoning_tokens` |
+| reasoning | The `reasoning_effort` parameter works (low: 24 reasoning tokens, high: 267). The system-prompt line does not change reasoning. Use `--reasoning-via param` |
+| note_schema / note_no_schema | 3/3 each; all citations valid; the "3 days → 1 week" correction is applied |
+| ops_schema | 3/3; UPDATE of `f_0001` to 1 week and fever denied |
+| tools | 3/3; valid tool name and JSON arguments (the model chose `fact_add` for "burning" with attribute `onset`) |
+| prefix_cache | Second identical request: TTFT 689 ms → 239 ms. `cached_tokens` is not reported without `--enable-prompt-tokens-details`, now added to the start command |
+
+Replay of PriMock57 `day1_consultation09` (about 9 minutes, gpt-oss-20b, reasoning low, default trigger). One visit only: these numbers show the system works end to end. They are not a benchmark.
+
+| Metric | S0-post | S0 | S1 | S2 | S3 |
+|---|---|---|---|---|---|
+| LLM calls | 1 | 20 | 20 | 37 | 61 |
+| Prompt tokens | 2,962 | 35,433 | 25,293 | 39,500 | 98,478 |
+| Reasoning tokens | 13 | 265 | 1,846 | 4,301 | 9,835 |
+| Tick wall p50 / p95 (s) | 3.5 | 2.2 / 3.2 | 3.7 / 6.7 | 3.4 / 5.5 | 3.3 / 10.8 |
+| Kept-up ratio | n/a | 0.95 | 0.89 | 0.89 | 0.89 |
+| Draft lag p50 (s) | 266 | 12.8 | 14.3 | 14.7 | 14.3 |
+| Note ready after visit end (s) | 3.5 | 3.1 | 7.1 | 0.6 | 0.5 |
+| Final sentences | 20 | 20 | 63 | 22 | 8 |
+
+No tick failed, and every final sentence carries a valid citation. S3: 3.05 steps per tick, 54 tool calls, 0 tool errors; ended by `done` 12 times, without a tool call 7 times, at the step cap once.
+
+Quality observations (read by hand, to be measured in M4):
+
+- S1 grows without pruning (63 sentences, including filler such as "Patient reports hearing the doctor").
+- S2 renders facts as fragments ("Antibiotic dose: 1 tablet twice daily") and has no assessment section.
+- S3 is short (8 sentences), has no assessment section, and cites the doctor's summary (`d082`) for symptoms the patient reported earlier.
+
+Decisions taken: keep the RTX 4090; use `--reasoning-via param`; keep schema-constrained output; add `--enable-prompt-tokens-details`.
+
