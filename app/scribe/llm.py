@@ -84,6 +84,31 @@ StreamTransport = Callable[[dict[str, Any]], Iterator[dict[str, Any]]]
 # "Python-urllib" user agent with 403, so every request names the client.
 USER_AGENT = "MedMemory-Scribe/1"
 
+# gpt-oss sometimes leaks a Harmony control token such as "<|end|>" into its
+# text. vLLM's Harmony encoder rejects any request whose messages contain one
+# (HTTP 500), so outgoing message text is cleaned before every call.
+HARMONY_TOKEN = re.compile(r"<\|[a-z_]+\|>")
+
+
+def strip_harmony_tokens(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cleaned = []
+    for message in messages:
+        message = dict(message)
+        if isinstance(message.get("content"), str):
+            message["content"] = HARMONY_TOKEN.sub("", message["content"])
+        if message.get("tool_calls"):
+            calls = []
+            for call in message["tool_calls"]:
+                call = dict(call)
+                function = dict(call.get("function", {}))
+                if isinstance(function.get("arguments"), str):
+                    function["arguments"] = HARMONY_TOKEN.sub("", function["arguments"])
+                call["function"] = function
+                calls.append(call)
+            message["tool_calls"] = calls
+        cleaned.append(message)
+    return cleaned
+
 
 def _with_reasoning_line(messages: list[dict[str, Any]], effort: str) -> list[dict[str, Any]]:
     line = f"Reasoning: {effort}"
@@ -131,7 +156,7 @@ class OpenAICompatibleClient:
         self._transport = transport or self._http_stream
 
     def build_payload(self, request: LLMRequest) -> dict[str, Any]:
-        messages = request.messages
+        messages = strip_harmony_tokens(request.messages)
         if self.reasoning_effort and self.reasoning_via == "system":
             messages = _with_reasoning_line(messages, self.reasoning_effort)
         payload: dict[str, Any] = {

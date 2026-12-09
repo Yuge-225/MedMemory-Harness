@@ -1,6 +1,6 @@
 # Redesign Plan: Real-Time Scribe with Agent Memory
 
-Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). M0 ran on an RTX 4090 on 2026-12-09: gpt-oss-20b loads, all smoke checks pass, and one PriMock57 visit replays with all five strategies (see `docs/M0_GPU_SMOKE_TEST.md`). M4 code is implemented offline (dataset adapters, correction augmentation, judge, metrics; see `docs/M4_EVALUATION.md`); the GPU replay and judge runs have not run yet, so no quality measurement exists.
+Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). M0 ran on an RTX 4090 on 2026-12-09: gpt-oss-20b loads, all smoke checks pass, and one PriMock57 visit replays with all five strategies (see `docs/M0_GPU_SMOKE_TEST.md`). M4 code is implemented offline (dataset adapters, correction augmentation, judge, metrics; see `docs/M4_EVALUATION.md`); the GPU replay and judge runs have not run yet, so no quality measurement exists. M5, the web Playground, is implemented (`docs/PLAYGROUND.md`).
 
 ## 1. Why the redesign
 
@@ -154,7 +154,8 @@ app/scribe/
     base.py  s0_full.py  s1_rolling_draft.py  s2_fact_pipeline.py  s3_agent.py
 app/datasets/      cases.py, aci_bench.py, primock57.py, corrections.py
 app/eval/          judge.py, metrics.py
-scripts/           run_replay.py, prepare_eval_data.py, run_eval.py, judge_calibration.py
+app/playground.py  read-only API + app/static/playground.*
+scripts/           run_replay.py, prepare_eval_data.py, run_eval.py, judge_calibration.py, run_playground.py
 ```
 
 Reused: transcript schema, vLLM streaming and timing code, trace recorder, PriMock57 adapter.

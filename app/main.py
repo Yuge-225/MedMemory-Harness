@@ -16,6 +16,8 @@ from .domain import CanonicalTranscript
 from .generation import build_note_generator
 from .memory import MEMORY_STRATEGIES
 from .pipeline import PipelineRunner
+from .playground import build_router as build_playground_router
+from .playground import default_data as playground_data
 from .storage import SessionStore
 from .transcription import ASRUnavailableError, build_asr_provider
 
@@ -28,6 +30,7 @@ runner = PipelineRunner(store, build_note_generator(settings))
 app = FastAPI(title="MedMemory Pipeline", version="0.1.0")
 static_dir = PROJECT_ROOT / "app" / "static"
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
+app.include_router(build_playground_router(playground_data()))
 
 
 class TranscriptPayload(BaseModel):
@@ -46,6 +49,11 @@ class RunPayload(BaseModel):
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(static_dir / "index.html")
+
+
+@app.get("/playground")
+def playground() -> FileResponse:
+    return FileResponse(static_dir / "playground.html")
 
 
 @app.get("/api/health")
