@@ -3,9 +3,11 @@
 
 1. Export a blind sample of judged items (the judge's labels are not in the file):
        python3 scripts/judge_calibration.py export results/eval/<eval_id> --n 40 --out labels.csv
-2. Fill the human_label column. For a recall item, read the candidate note
-   (results/eval/<eval_id>/visits/<case>__<strategy>.json -> look at the replay's final_note);
-   for a support item, read the case transcript under data/eval/<set>/transcripts/.
+2. Render what a rater needs for each item (still without the judge's labels):
+       python3 scripts/judge_calibration.py packets results/eval/<eval_id> labels.csv --out packets.txt
+   A recall item shows the reference fact and the numbered candidate note; a
+   support item shows the note sentence, its citations and the transcript.
+   Fill the human_label column from that.
 3. Compare:
        python3 scripts/judge_calibration.py kappa results/eval/<eval_id> labels.csv
 
@@ -25,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.eval.judge import RECALL_LABELS, SUPPORT_LABELS  # noqa: E402
+from app.eval.judge import RECALL_LABELS, SUPPORT_LABELS, render_numbered_note  # noqa: E402
 from app.eval.metrics import cohen_kappa  # noqa: E402
 
 FIELDS = ["item", "kind", "case_id", "strategy", "text", "allowed_labels", "human_label"]
@@ -64,6 +66,54 @@ def export(eval_dir: Path, n: int, out: Path, seed: int) -> None:
     print(f"Wrote {len(sample)} items to {out}")
 
 
+def _case_transcripts(eval_dir: Path) -> dict[str, Path]:
+    manifest = json.loads((eval_dir / "manifest.json").read_text())
+    found = {}
+    for case_dir in manifest["cases"]:
+        case_path = Path(case_dir)
+        if not case_path.is_absolute():
+            case_path = ROOT / case_path
+        for path in (case_path / "transcripts").glob("*.json"):
+            found[path.stem] = path
+    return found
+
+
+def _final_note(eval_dir: Path, case_id: str, strategy: str) -> dict:
+    manifest = json.loads((eval_dir / "manifest.json").read_text())
+    for run in manifest["runs"]:
+        run_path = Path(run) if Path(run).is_absolute() else ROOT / run
+        path = run_path / "visits" / f"{case_id}__{strategy}.json"
+        if path.exists():
+            return json.loads(path.read_text())["final_note"]
+    raise FileNotFoundError(f"no replayed visit for {case_id} {strategy}")
+
+
+def packets(eval_dir: Path, labels: Path, out: Path) -> None:
+    """Write the rater's view of every item in a label sheet, without judge labels."""
+    transcripts = _case_transcripts(eval_dir)
+    with labels.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    blocks = []
+    for number, row in enumerate(rows, 1):
+        head = f"===== ITEM {number} [{row['kind']}] {row['case_id']} {row['strategy']} {row['item'].split('|')[-1]}"
+        note = _final_note(eval_dir, row["case_id"], row["strategy"])
+        if row["kind"] == "recall":
+            blocks.append(f"{head}\nREFERENCE FACT: {row['text']}\nLABELS: {row['allowed_labels']}\n"
+                          f"CANDIDATE NOTE:\n{render_numbered_note(note)}")
+        else:
+            sentence_id = row["item"].split("|")[-1]
+            numbered = [s for name in ("subjective", "objective", "assessment", "plan")
+                        for s in note.get(name) or [] if str(s.get("text", "")).strip()]
+            index = int(sentence_id.lstrip("S")) - 1
+            cites = numbered[index].get("citations") if 0 <= index < len(numbered) else []
+            segments = json.loads(transcripts[row["case_id"]].read_text())["segments"]
+            lines = "\n".join(f"[{s['segment_id']}] {s['speaker_role']}: {s['text']}" for s in segments)
+            blocks.append(f"{head}\nSENTENCE: {row['text']} | cites {cites}\nLABELS: {row['allowed_labels']}\n"
+                          f"TRANSCRIPT:\n{lines}")
+    out.write_text("\n\n".join(blocks) + "\n")
+    print(f"Wrote {len(blocks)} packets to {out}")
+
+
 def kappa(eval_dir: Path, labels: Path) -> None:
     items = judged_items(eval_dir)
     with labels.open(newline="") as handle:
@@ -92,12 +142,18 @@ def main() -> int:
     ex.add_argument("--n", type=int, default=40)
     ex.add_argument("--out", type=Path, default=Path("judge_labels.csv"))
     ex.add_argument("--seed", type=int, default=0)
+    pk = sub.add_parser("packets")
+    pk.add_argument("eval_dir", type=Path)
+    pk.add_argument("labels", type=Path)
+    pk.add_argument("--out", type=Path, default=Path("packets.txt"))
     ka = sub.add_parser("kappa")
     ka.add_argument("eval_dir", type=Path)
     ka.add_argument("labels", type=Path)
     args = parser.parse_args()
     if args.command == "export":
         export(args.eval_dir, args.n, args.out, args.seed)
+    elif args.command == "packets":
+        packets(args.eval_dir, args.labels, args.out)
     else:
         kappa(args.eval_dir, args.labels)
     return 0
