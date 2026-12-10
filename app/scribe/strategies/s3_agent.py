@@ -12,7 +12,8 @@ to the model, which does the actual editing:
   cite the superseded fact's evidence;
 - ``done`` is refused once per update while such sentences are unchanged, or,
   at the final update, while a section is empty although active facts belong
-  in it.
+  in it. Stopping without a tool call is treated the same way: the open items
+  are sent back once and the loop continues.
 
 Within one update every step resends the previous messages plus the new tool
 results, so the prompt grows only at its end and stays prefix-cacheable.
@@ -157,8 +158,16 @@ class S3SelfEditingAgent(ScribeStrategy):
             calls.append(response.record or LLMCallRecord(purpose=request.purpose))
             stats["steps"] += 1
             if not response.tool_calls:
-                ended_by = "no_tool_call"
-                break
+                open_items = [] if stats["done_refused"] else self._open_items(tick, draft, stale)
+                if not open_items:
+                    ended_by = "no_tool_call"
+                    break
+                stats["done_refused"] += 1
+                messages.append({"role": "assistant", "content": response.content or ""})
+                messages.append({"role": "user", "content": (
+                    "The update is not finished. Fix these with the tools, then call done:\n"
+                    + "\n".join(f"- {item}" for item in open_items))})
+                continue
 
             messages.append({
                 "role": "assistant",

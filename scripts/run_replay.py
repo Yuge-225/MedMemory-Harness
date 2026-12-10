@@ -86,8 +86,15 @@ def main() -> int:
     parser.add_argument("--no-schema", action="store_true",
                         help="do not send response_format; rely on the prompt and JSON parsing")
     parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--timeout", type=float, default=120.0)
-    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--timeout", type=float, default=300.0,
+                        help="seconds per model call; long outputs at 8192 tokens need more than 120")
+    parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--s3-max-steps", type=int, default=None,
+                        help="S3 step cap per update (default: the strategy's own)")
+    parser.add_argument("--s3-final-extra-steps", type=int, default=None,
+                        help="extra S3 steps at the final update (default: the strategy's own)")
+    parser.add_argument("--label", default="",
+                        help="free-text tag stored in the manifest, e.g. s3_steps_12")
     parser.add_argument("--pause-seconds", type=float, default=2.0)
     parser.add_argument("--min-new-segments", type=int, default=3)
     parser.add_argument("--max-interval-seconds", type=float, default=30.0)
@@ -101,6 +108,12 @@ def main() -> int:
         if name not in STRATEGIES:
             parser.error(f"unknown strategy {name}")
     trigger = TriggerConfig(args.pause_seconds, args.min_new_segments, args.max_interval_seconds)
+    s3_options = {key: value for key, value in (("max_steps", args.s3_max_steps),
+                                                ("final_extra_steps", args.s3_final_extra_steps))
+                  if value is not None}
+
+    def strategy_options(name: str) -> dict:
+        return {"max_tokens": args.max_tokens, **(s3_options if name == "s3_agent" else {})}
     llm = build_llm(args)
 
     if args.resume:
@@ -123,6 +136,8 @@ def main() -> int:
         "structured_output": (not args.no_schema) if args.llm == "openai" else None,
         "temperature": args.temperature,
         "max_tokens": args.max_tokens,
+        "s3_options": s3_options,
+        "label": args.label,
         "trigger": trigger.to_dict(),
         "strategies": strategy_names,
         "transcripts": [str(path) for path in args.transcripts],
@@ -135,7 +150,7 @@ def main() -> int:
         previous = json.loads((out_dir / "manifest.json").read_text())
         resumes = previous.get("resumes", [])
         resumes.append({key: manifest[key] for key in ("started_at", "git_commit", "strategies",
-                                                       "workers", "max_tokens")})
+                                                       "workers", "max_tokens", "s3_options")})
         manifest = {**previous, "resumes": resumes, "status": "running"}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
@@ -150,7 +165,7 @@ def main() -> int:
     def replay(job: tuple[Path, str]) -> None:
         path, name = job
         transcript = load_transcript(path)
-        engine = ScribeEngine(build_strategy(name, max_tokens=args.max_tokens), llm, trigger)
+        engine = ScribeEngine(build_strategy(name, **strategy_options(name)), llm, trigger)
         result = engine.run(transcript, case_id=path.stem)
         row = {"case_id": path.stem, "strategy": name, **result["summary"]}
         row.pop("final_verification", None)

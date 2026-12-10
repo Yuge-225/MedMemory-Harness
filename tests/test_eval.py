@@ -7,7 +7,7 @@ from app.datasets import EvalCase, load_references, save_case_set
 from app.datasets.aci_bench import parse_dialogue
 from app.datasets.corrections import augment, find_candidate
 from app.domain import CanonicalTranscript, TranscriptSegment
-from app.eval.judge import Judge, fake_judge_responder, note_sentences
+from app.eval.judge import Judge, fake_judge_responder, note_sentences, render_numbered_note
 from app.eval.metrics import (
     bootstrap_ci, cohen_kappa, correction_heuristic, label_rates, rouge_l, rouge_n,
 )
@@ -106,21 +106,53 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual([f["fact_id"] for f in facts.value], ["F1", "F2"])
         recall = judge.recall(NOTE, facts.value)
         self.assertEqual([row["label"] for row in recall.value], ["supported", "supported"])
-        self.assertEqual(len(recall.call["calls"]), 2)  # batched one fact per call
+        self.assertEqual([row["grounding"] for row in recall.value], ["verified", "verified"])
+        # One fact per call in pass 1, then one check per call in pass 2.
+        self.assertEqual(len(recall.call["calls"]), 4)
         support = judge.support(NOTE, "[p002] patient: burning for six days")
         self.assertEqual([row["sentence_id"] for row in support.value], ["S1", "S2"])
 
     def test_missing_and_invalid_labels_are_left_unjudged(self):
         def responder(request: LLMRequest):
-            return json.dumps({"judgments": [{"fact_id": "F1", "label": "supported", "reason": ""},
-                                             {"fact_id": "F2", "label": "maybe", "reason": ""}]})
-        judge = Judge(FakeLLM(responder))
+            return json.dumps({"judgments": [
+                {"fact_id": "F1", "label": "missing", "note_sentences": [], "reason": ""},
+                {"fact_id": "F2", "label": "maybe", "note_sentences": [], "reason": ""}]})
+        llm = FakeLLM(responder)
+        judge = Judge(llm)
         facts = [{"fact_id": f"F{i}", "text": "x", "section": "other"} for i in (1, 2, 3)]
         rows = judge.recall(NOTE, facts).value
-        self.assertEqual([row["label"] for row in rows], ["supported", None, None])
+        self.assertEqual([row["label"] for row in rows], ["missing", None, None])
+        # The skipped items F2 and F3 were asked once more, then left unjudged.
+        self.assertEqual(len(llm.requests), 2)
+        self.assertIn("F3: x", llm.requests[1].messages[-1]["content"])
+        self.assertNotIn("F1: x", llm.requests[1].messages[-1]["content"])
         rates = label_rates(rows, ("supported", "contradicted", "missing"))
         self.assertEqual(rates["judged"], 1)
-        self.assertEqual(rates["supported_rate"], 1.0)
+        self.assertEqual(rates["missing_rate"], 1.0)
+
+    def test_recall_without_valid_citation_becomes_missing(self):
+        def responder(request: LLMRequest):
+            if request.purpose == "judge.recall":
+                return json.dumps({"judgments": [
+                    {"fact_id": "F1", "label": "supported", "note_sentences": ["S1"], "reason": ""},
+                    {"fact_id": "F2", "label": "supported", "note_sentences": ["S9"], "reason": ""},
+                    {"fact_id": "F3", "label": "supported", "note_sentences": [], "reason": ""}]})
+            # Pass 2 sees only F1 with S1, and finds the sentence does not state it.
+            self.assertIn("[S1] Dysuria for six days.", request.messages[-1]["content"])
+            return json.dumps({"judgments": [{"check_id": "C1", "label": "missing", "reason": "no"}]})
+        llm = FakeLLM(responder)
+        facts = [{"fact_id": f"F{i}", "text": "x", "section": "other"} for i in (1, 2, 3)]
+        rows = Judge(llm).recall(NOTE, facts).value
+        self.assertEqual([(r["pass1_label"], r["label"], r["grounding"]) for r in rows], [
+            ("supported", "missing", "changed_by_verify"),
+            ("supported", "missing", "no_valid_citation"),
+            ("supported", "missing", "no_valid_citation")])
+        self.assertEqual([r["note_sentences"] for r in rows], [["S1"], [], []])
+        self.assertEqual([r.purpose for r in llm.requests], ["judge.recall", "judge.recall_verify"])
+
+    def test_numbered_note_shows_sentence_ids(self):
+        self.assertEqual(render_numbered_note(NOTE), "SUBJECTIVE:\nS1: Dysuria for six days.\n"
+                                                     "ASSESSMENT:\nS2: Urinary tract infection.")
 
     def test_judge_error_is_reported_not_raised(self):
         judge = Judge(FakeLLM(lambda request: "not json"))

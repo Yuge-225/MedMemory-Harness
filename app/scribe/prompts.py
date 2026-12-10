@@ -79,6 +79,9 @@ FACT_SOURCES = """\
   (vital_sign, exam_finding), test and imaging results (test_result), diagnoses and
   impressions, including "I think you have X" or "most likely X" (diagnosis), and
   everything the doctor orders, prescribes, recommends, refers or schedules (plan_item).
+- When the doctor names a problem in the assessment or plan ("for your first problem,
+  your X", "so for the X, ..."), record X as a diagnosis, even if X is already recorded
+  as a symptom, exam finding or past history. Record the plan for it as plan_item facts.
 - A long doctor turn usually holds many facts. Record each one separately."""
 
 

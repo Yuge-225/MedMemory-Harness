@@ -28,7 +28,7 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -109,6 +109,8 @@ def evaluate_visit(judge: Judge, cases: CaseIndex, facts_cache: Path, visit: dic
             if recall.error:
                 out["errors"].append(f"recall: {recall.error}")
             rates = label_rates(recall.value or [], RECALL_LABELS)
+            grounding = Counter(row.get("grounding") for row in recall.value or [])
+            rates["grounding"] = {k: v for k, v in grounding.items() if k}
             out["recall_counts"] = rates
             scores["fact_recall"] = rates["supported_rate"]
             scores["fact_contradiction"] = rates["contradicted_rate"]

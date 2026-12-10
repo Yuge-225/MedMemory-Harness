@@ -8,13 +8,25 @@ M4 scores the five strategies on ACI-Bench test1 and its correction-augmented co
 | 2. Replay | RTX 4090 pod, gpt-oss-20b | `results/scribe/<run_id>/` |
 | 3. Judge | 80 GB pod, gpt-oss-120b | `results/eval/<eval_id>/report.md` |
 
-Steps 2 and 3 need different GPUs. gpt-oss-120b (about 65 GB of MXFP4 weights) does not fit in 24 GB. Run the replay first, stop the 4090, then start the judge pod. Only one pod is billed at a time.
+Steps 2 and 3 need different GPUs. gpt-oss-120b (about 65 GB of MXFP4 weights) does not fit in 24 GB.
+
+### Final M4 runs (v3, decided 2026-12-10)
+
+All strategies use `max_tokens` 8192 (the replay default), so no strategy fails for lack of output budget. The runs are independent and can use separate pods in parallel:
+
+| Pod | Job | Visits | Estimate |
+|---|---|---|---|
+| 4090-A | main replay: all five strategies, 8 workers; then the one-worker latency run | 285 + 25 | about 1.2 h |
+| 4090-B | S3 step sweep: `--s3-max-steps` 4, 8, 12, 16 (6 comes from 4090-A), each a separate run with `--label s3_steps_<n>` | 4 × 57 | about 2 h |
+| A100 | judge 4090-A's run as soon as it finishes, then the sweep runs | | about 2.5 h |
+
+Latency is compared only within one pod: strategies within 4090-A, step caps within 4090-B. Quality scores do not depend on the pod.
 
 ## What is measured
 
 | Metric | Cases | How |
 |---|---|---|
-| Fact recall | original | The judge splits the reference note into atomic facts (cached per case). It then labels each fact in the candidate note as supported, contradicted or missing. Recall = supported / judged |
+| Fact recall | original | The judge splits the reference note into atomic facts (cached per case). Pass 1 labels each fact as supported, contradicted or missing and must cite the note sentence IDs (S1, S2, …) behind a supported or contradicted label; a label without a valid citation becomes missing. Pass 2 shows the judge one fact with only its cited sentences and re-labels it; that label counts. Paraphrases still match, because the judge decides meaning and code only checks that the cited sentences exist. Recall = supported / judged |
 | Fact contradiction | original | contradicted / judged |
 | Unsupported-claim rate | all | Each note sentence is labelled against the transcript: supported, unsupported or contradicted |
 | Transcript contradiction | all | contradicted sentences / judged sentences (a later correction wins) |
@@ -83,6 +95,16 @@ python3 scripts/run_replay.py --llm openai --base-url $POD \
   $(ls data/eval/aci_test1/transcripts/*.json | head -5)
 ```
 
+**S3 step sweep.** One run per step cap; the final update always gets 4 extra steps:
+
+```bash
+for n in 4 8 12 16; do
+  python3 scripts/run_replay.py --llm openai --base-url $POD_B --strategies s3_agent \
+    --s3-max-steps $n --label s3_steps_$n --workers 8 \
+    data/eval/aci_test1/transcripts/*.json data/eval/aci_test1_corr/transcripts/*.json
+done
+```
+
 If a run is interrupted, continue it with `--resume results/scribe/<run_id>`; finished visits are skipped.
 
 Estimate: 57 cases × 5 strategies = 285 visits. In M0 one visit took 4 s (S0-post) to about 90 s (S3) when run alone. With 8 workers the quality run should take about 1–1.5 h and the latency run about 25 min. At $0.90/h that is roughly $2.
@@ -142,4 +164,5 @@ Five of the six recall disagreements go the same way: the judge says `supported`
 
 - `report.md` lists all five strategies on `aci_test1` and `aci_test1_corr`, with no judge errors or only a few that are counted
 - the latency subset is replayed with one worker
-- 40 judge labels are relabelled blind by a second LLM rater and the agreement (kappa) is reported as LLM–LLM agreement
+- 40 judge labels are relabelled blind by a second LLM rater and the agreement (kappa) is reported as LLM–LLM agreement; recall kappa should reach about 0.6 with the grounded recall judge
+- the S3 step sweep (4, 6, 8, 12, 16) is scored, for a steps vs quality and cost figure

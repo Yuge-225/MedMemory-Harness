@@ -204,6 +204,24 @@ class S3NoteSyncTests(unittest.TestCase):
         # Only one refusal per update: the agent is never trapped.
         self.assertEqual(result["ticks"][0]["details"]["done_refused"], 0)
 
+    def test_stopping_without_tool_call_gets_one_reminder_at_the_final_update(self):
+        plan_fact = {"entity_type": "plan_item", "entity": "antibiotics", "attribute": "course",
+                     "value": "3 days", "polarity": "present", "evidence": ["d2"]}
+        steps = [
+            {"tool_calls": [call("done")]},
+            {"tool_calls": [call("fact_add", facts=[plan_fact])]},
+            "All recorded.",  # stops without a tool call; plan is still empty
+            {"tool_calls": [call("note_append", section="plan", sentences=sentences(
+                ("Antibiotics for 3 days.", ["d2"]))), call("done")]},
+        ]
+        result, llm = run(steps)
+        final = result["ticks"][1]["details"]
+        self.assertEqual((final["done_refused"], final["steps"], final["ended_by"]), (1, 3, "done"))
+        reminder = llm.requests[3].messages[-1]
+        self.assertEqual(reminder["role"], "user")
+        self.assertIn("plan is empty", reminder["content"])
+        self.assertEqual(result["final_note"]["plan"][0]["text"], "Antibiotics for 3 days.")
+
 
 if __name__ == "__main__":
     unittest.main()
