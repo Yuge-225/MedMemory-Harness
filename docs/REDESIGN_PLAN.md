@@ -1,6 +1,6 @@
 # Redesign Plan: Real-Time Scribe with Agent Memory
 
-Status: M1–M3 implemented offline (S0-post, S0, S1, S2, S3 in `app/scribe/`; tests in `tests/test_scribe_*.py`). M0 ran on an RTX 4090 on 2026-12-09: gpt-oss-20b loads, all smoke checks pass, and one PriMock57 visit replays with all five strategies (see `docs/M0_GPU_SMOKE_TEST.md`). M4 code is implemented offline (dataset adapters, correction augmentation, judge, metrics; see `docs/M4_EVALUATION.md`); the GPU replay and judge runs have not run yet, so no quality measurement exists. M5, the web Playground, is implemented (`docs/PLAYGROUND.md`).
+Status: all milestones M0–M6 are complete (2026-12-10). M0 smoke test: `docs/M0_GPU_SMOKE_TEST.md`. M1–M3, the five strategies S0-post, S0, S1, S2, S3: `app/scribe/`, tests in `tests/test_scribe_*.py`. M4, evaluation method and ACI-Bench test1 results: `docs/M4_EVALUATION.md`. M5, the web Playground: `docs/PLAYGROUND.md`. M6, full runs on ACI-Bench test1–3 and PriMock57: `docs/M6_RESULTS.md`.
 
 ## 1. Why the redesign
 

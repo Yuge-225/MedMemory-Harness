@@ -106,13 +106,16 @@ def holm(pvalues: list[float]) -> list[float]:
     return adjusted
 
 
-def compare(values: dict[str, dict], seed: int = 0) -> dict[str, Any]:
+def compare(values: dict[str, dict], seed: int = 0,
+            metrics: dict[str, tuple] | None = None) -> dict[str, Any]:
     rng = random.Random(seed)
     result: dict[str, Any] = {}
     tests = []
-    for metric, (_, _, higher, _) in METRICS.items():
+    for metric, (_, _, higher, _) in (metrics or METRICS).items():
         data = values.get(metric, {})
         present = [s for s in STRATEGIES if any(k[1] == s for k in data)]
+        if not present:
+            continue
         means = {s: sum(v for k, v in data.items() if k[1] == s) /
                  sum(1 for k in data if k[1] == s) for s in present}
         n = {s: sum(1 for k in data if k[1] == s) for s in present}
